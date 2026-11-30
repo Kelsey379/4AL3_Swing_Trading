@@ -15,3 +15,13 @@ data/processed
 
 # gcp keys
 swingtrading4al3-*.json
+
+# latex build files (main.pdf stays tracked)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
