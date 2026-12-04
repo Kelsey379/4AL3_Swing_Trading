@@ -33,6 +33,23 @@ def test_predictions(group="all"): # held out test set w/ probs from train_xgb
     return pd.read_parquet(PROCESSED_DIR / f"xgb_test_preds_g{group}.parquet")
 
 
+def last_bar(group="all"):  # newest bar build_setups saw, signal or exit
+    s = pd.read_parquet(PROCESSED_DIR / f"setups_g{group}.parquet", columns=["signal_bar_end", "exit_time"])
+    return max(pd.to_datetime(s["signal_bar_end"]).max(), pd.to_datetime(s["exit_time"]).max())
+
+
+def bdays_old(t,now): # trading days b/t last bar + now, ignores holidays
+    return max(len(pd.bdate_range(t.tz_localize(None).normalize(), now.tz_localize(None).normalize()))-1, 0)
+
+
+def missing_files(group="all"): # files needed + cmd that makes each
+    need = {DATA_DIR / "models" / f"xgb_g{group}.json": f"python -m scripts.train_xgb --group {group}",
+             PROCESSED_DIR / f"xgb_test_preds_g{group}.parquet": f"python -m scripts.train_xgb --group {group}",
+            PROCESSED_DIR / f"xgb_results_g{group}.json": f"python -m scripts.train_xgb --group {group}",
+            PROCESSED_DIR / f"setups_g{group}.parquet" : f"python -m scripts.build_setups --group {group}"}
+    return [(p.name, cmd) for p, cmd in need.items() if not p.exists()]
+
+
 def in_group(df, group): # filter to one ticker group, all = no filter
     if str(group) == "all":
         return df

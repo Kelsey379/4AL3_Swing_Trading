@@ -5,8 +5,10 @@ primaryColor = "#1f4e79"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f1f1ee"
 textColor = "#1b1b1b"
-font = "sans-serif"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
+headingFontWeights = [600, 500, 500, 600, 500, 500] # title heavier than headers
 baseRadius = "none"
+dataframeHeaderBackgroundColor = "#e6e6e1"
 
 [client]
 toolbarMode = "minimal"
