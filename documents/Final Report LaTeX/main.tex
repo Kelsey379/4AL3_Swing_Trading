@@ -79,7 +79,7 @@ A trade entry is done on the next bar's opening, and there can only be one posit
 
 \paragraph{Labeling:} Setups are then labeled using the triple-barrier technique \citep{lopezdeprado2018advances}. A stop is put 1.5×ATR below the entry, while the target is 3×ATR above it without exceeding 10 bars or 5 days in length. Setups are considered wins (1) if the target is hit, while time exits and stop losses are counted as losses (0). Incomplete trades are not labelled and excluded from the model training dataset. Every trade returns a value of $R = (\text{exit} - \text{entry}) / (\text{entry} - \text{stop})$, which will be used in backtesting. If both the stop and the target are reached in one 4-hour bar, the winner is determined by the hourly bar. However, this was not necessary for our sample.
 
-\paragraph{Dataset properties:} A total of 1,314 setups were generated from the 76 tickers for the period of January 13, 2025 to November 2, 2026. Out of the 1,314 setups, 1,306 setups were labeled, and only 8 were open. Out of the 1,306 setups that were labeled, 21.9\%, 44.6\% and 33.5\% achieved their target, stopped or expired, respectively, showing that some classes are imbalanced. Overall, 46.6\% of trades were profitable, with an average profit/loss per trade of $+0.151$R and the median profit/loss is $-0.19$R. The average duration of a trade is 6.8 bars, and 14.8\% of setups triggered during the afternoon bar. Group 2 has relatively poor performance compared to other groups (Table~\ref{tab:groups}). In order of signal time, the setups are sorted into 1,038 training setups and 268 test setups (June 23 through October 30, 2026).
+\paragraph{Dataset properties:} A total of 1,342 setups were generated from the 76 tickers for the period of February 10, 2025 to December 4, 2026. Out of the 1,342 setups, 1,336 setups were labeled, and only 6 were open. Out of the 1,336 setups that were labeled, 21.5\%, 45.1\% and 33.4\% achieved their target, stopped or expired, respectively, showing that some classes are imbalanced. Overall, 46.3\% of trades were profitable, with an average profit/loss per trade of $+0.138$R and the median profit/loss is $-0.20$R. The average duration of a trade is 6.8 bars, and 14.6\% of setups triggered during the afternoon bar. Group 2 has relatively poor performance compared to other groups (Table~\ref{tab:groups}). In order of signal time, the setups are sorted into 1,053 training setups and 269 test setups (July 20 through November 27, 2026), with 14 setups in between dropped by the embargo.
 
 \begin{table}[t]
   \centering
@@ -89,10 +89,10 @@ A trade entry is done on the next bar's opening, and there can only be one posit
     & \textbf{Group 1} & \textbf{Group 2} & \textbf{Group 3} & \textbf{All} \\
     \hline
     Tickers         & 26     & 25     & 25     & 76     \\
-    Setups          & 460    & 382    & 472    & 1,314  \\
-    Hit target      & 24.6\% & 15.4\% & 24.5\% & 21.9\% \\
-    Profitable      & 48.5\% & 42.7\% & 47.0\% & 46.6\% \\
-    Avg R per trade & 0.233  & 0.022  & 0.174  & 0.151  \\
+    Setups          & 457    & 405    & 480    & 1,342  \\
+    Hit target      & 23.6\% & 15.7\% & 24.3\% & 21.5\% \\
+    Profitable      & 47.7\% & 43.4\% & 47.5\% & 46.3\% \\
+    Avg R per trade & 0.200  & 0.033  & 0.166  & 0.138  \\
     \hline
   \end{tabular}
   \caption{Detector setups and outcomes for ticker groups}
@@ -155,13 +155,13 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 
 \paragraph{Tuning Hyperparameters:} For tuning  of hyperparameters, we searched a 24-setting grid with tree depth of 2, 3 or 4, learning rate of 0.03 or 0.1, 100 or 300 trees, and a minimum child weight of 5 or 20. Each setting was scored by mean PR-AUC over expanding-window walk-forward folds in the training data. PR-AUC was used because of its fit for imbalanced labels.
 
-\paragraph{Baseline and Results:} The classification baselines are comparing against majority vote and chance. For trading, we compare against taking every setup the detector finds, the success criterion of our proposal, and against buy-and-hold of SPY, QQQ and an equal-weight basket of all stocks. The baseline of majority vote reaches 77.8\% accuracy on the test set (207 losses out of 266 predictions). At a threshold of 0.5, XGBoost reaches 56.4\% accuracy, with the difference indicating that accuracy on its own is uninformative. As a consequence, we compared precision and AUC with their chance levels. Precision was 20.6\% (slightly below the 22\% base rate), recall was 33.9\%, and the true skill statistic was about -0.03. Test ROC-AUC was around 0.476 against 0.5 for chance. Taking every setup earned roughly +0.10 R per trade over the test period against roughly +0.05 R for the 97 setups the model picked. Buy-and-hold SPY and QQQ returned 0.03 and -0.0322 over the same dates, respectively. A walk-forward evaluation, which retrains before each of seven windows and produces about 1,000 out-of-sample predictions, gives per-window ROC-AUC between about 0.39 and 0.65, centred on 0.5. With the current features, the model thus cannot be seen to give any reliable signal, which is consistent with the noise anticipated in the project proposal.
+\paragraph{Baseline and Results:} The classification baselines are comparing against majority vote and chance. For trading, we compare against taking every setup the detector finds, the success criterion of our proposal, and against buy-and-hold of SPY, QQQ and an equal-weight basket of all stocks. The baseline of majority vote reaches 79.6\% accuracy on the test set (214 losses out of 269 predictions). At a threshold of 0.5, XGBoost reaches 64.7\% accuracy, with the difference indicating that accuracy on its own is uninformative. As a consequence, we compared precision and AUC with their chance levels. Precision was 22.2\% (slightly above the 20.4\% base rate), recall was 29.1\%, and the true skill statistic was about 0.03. Test ROC-AUC was around 0.553 against 0.5 for chance. Taking every setup earned roughly +0.05 R per trade over the test period against roughly -0.03 R for the 72 setups the model picked. Buy-and-hold SPY and QQQ returned $-2.1$\% and $-7.1$\% over the same dates, respectively. A walk-forward evaluation, which retrains before each of seven windows and produces about 1,000 out-of-sample predictions, gives per-window ROC-AUC between about 0.39 and 0.61, centred just above 0.5. With the current features, the model thus cannot be seen to give any reliable signal, which is consistent with the noise anticipated in the project proposal.
 
-\paragraph{Ablation:} To see which feature groups are most relevant, we repeated the walk-forward evaluation with detector features only, detector plus technical, detector plus macro, and all features. None stayed above chance across all windows. Detector plus macro proved best in three of the middle windows (ROC-AUC 0.56 to 0.64) but fell below 0.5 in others. Pooled over all 1,015 predictions, ROC-AUC is 0.513 (95\% interval 0.470 to 0.555) for detector only, 0.502 (0.458 to 0.546) with technical features, 0.517 (0.474 to 0.561) with macro features and 0.519 (0.474 to 0.562) with all features, so every interval includes 0.5.We also tested relative-strength features (each stock against SPY and against the other tickers) and dropped them because they did not help. Feature importances are flat, with macro features generally being best. Since macro values are identical for all setups at the same moment, this reflects how the trees split the data and is not evidence that these features predict outcomes.
+\paragraph{Ablation:} To see which feature groups are most relevant, we repeated the walk-forward evaluation with detector features only, detector plus technical, detector plus macro, and all features. None stayed above chance across all windows. Detector plus macro proved best in four windows (ROC-AUC about 0.61) but fell below 0.5 in others. Pooled over all 1,038 predictions, ROC-AUC is 0.518 (95\% interval 0.474 to 0.560) for detector only, 0.505 (0.464 to 0.547) with technical features, 0.549 (0.506 to 0.593) with macro features and 0.528 (0.484 to 0.570) with all features, so every interval except detector plus macro includes 0.5, and that one only just clears it.We also tested relative-strength features (each stock against SPY and against the other tickers) and dropped them because they did not help. Feature importances are flat, with macro features generally being best. Since macro values are identical for all setups at the same moment, this reflects how the trees split the data and is not evidence that these features predict outcomes.
 
 \section{Evaluation}
 
-\paragraph{Splitting:} Setups are sorted by signal time. The last 20\% (268 setups) is the final test set and the first 80\% (1,038 setups) is used for training. A random split would let the model learn from setups that happen at the same time as the test setups, which inflates results. We also use a 3-day embargo, so training trades have to close at least 3 days before the test window starts. This means trade outcomes do not overlap with the test period.
+\paragraph{Splitting:} Setups are sorted by signal time. The last 20\% (269 setups) is the final test set and the first 80\% (1,053 setups after the embargo) is used for training. A random split would let the model learn from setups that happen at the same time as the test setups, which inflates results. We also use a 3-day embargo, so training trades have to close at least 3 days before the test window starts. This means trade outcomes do not overlap with the test period.
 
 \paragraph{Cross-validation:} Hyperparameters are only tuned on the training set, they use expanding-window walk-forward folds.
 \begin{itemize}
@@ -190,29 +190,29 @@ To have a stronger check, a full walk-forward run retrains the model across 8 ti
 \end{itemize}
 The unfiltered detector is the main baseline. If the model does not beat it, the model does not add value.
 
-\paragraph{Results:} Table~\ref{tab:test} shows the test set results. Neither model decides winners against losers better than chance, and both have precision almost equal to the base rate.
+\paragraph{Results:} Table~\ref{tab:test} shows the test set results. Both models rank winners slightly above chance (ROC-AUC 0.55 and 0.56), but with only 269 test setups this is within the margin of error, and precision is only about 2 points above the base rate.
 
 \begin{table}[t]
   \centering
   \small
   \begin{tabular}{lcc}
     \hline
-    \textbf{Test set (268 setups)} & \textbf{XGBoost} & \textbf{LightGBM} \\
+    \textbf{Test set (269 setups)} & \textbf{XGBoost} & \textbf{LightGBM} \\
     \hline
-    ROC-AUC   & 0.49   & 0.46   \\
-    PR-AUC    & 0.21   & 0.20   \\
-    Precision & 21.1\% & 18.8\% \\
-    Recall    & 26.8\% & 26.8\% \\
-    TSS       & 0.004  & $-0.04$ \\
+    ROC-AUC   & 0.55   & 0.56   \\
+    PR-AUC    & 0.23   & 0.22   \\
+    Precision & 22.2\% & 23.1\% \\
+    Recall    & 29.1\% & 27.3\% \\
+    TSS       & 0.03   & 0.04   \\
     \hline
   \end{tabular}
-  \caption{Classification result for the final test set. The base rate is 20.9\% wins.}
+  \caption{Classification result for the final test set. The base rate is 20.4\% wins.}
   \label{tab:test}
 \end{table}
 
-While tuning, the best settings scored about 0.30 PR-AUC, compared to fold base rates of 0.20 to 0.27. This looked like a small edge, but it disappeared on the test set. Picking the best of 24 (XGBoost) or 36 (LightGBM) settings on only about 1,000 rows gives a score that is good but only because of luck. Both models also picked the largest minimum leaf size, which is what tuning tends to do when there not much of a real pattern to find.
+While tuning, the best settings scored about 0.28 (XGBoost) and 0.30 (LightGBM) PR-AUC, compared to fold base rates of 0.20 to 0.27. This looked like a small edge, but it disappeared on the test set. Picking the best of 24 (XGBoost) or 36 (LightGBM) settings on only about 1,000 rows gives a score that is good but only because of luck. Both models also picked the largest minimum leaf size, which is what tuning tends to do when there not much of a real pattern to find.
 
-The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models and all the feature sets, ROC-AUC is between 0.49 and 0.53, and every 95\% confidence interval has 0.5. ROC-AUC for individual windows ranges from 0.35 to 0.74 where there s no steady trend, which indicates luck and not a skill that will hold over time.
+The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models and all the feature sets, ROC-AUC is between 0.51 and 0.55, and every 95\% confidence interval has 0.5 except XGBoost with detector plus macro features (0.51 to 0.59). ROC-AUC for individual windows ranges from 0.39 to 0.61 where there s no steady trend, which indicates luck and not a skill that will hold over time.
 
 \begin{figure}[t]
   \includegraphics[width=\columnwidth]{wf_roc_by_window_gall_compare.png}
@@ -222,10 +222,10 @@ The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models a
 
 Table~\ref{tab:backtest} shows the backtest over the approximately 90-day test window.
 \begin{itemize}
-  \item The XGBoost filter took 71 of the 268 setups.
-  \item It returned $+2.2$\% (Sharpe 0.43), compared to $+4.1$\% (Sharpe 0.47) for the unfiltered detector.
-  \item It reduced the max drawdown from 18.8\% to 7.8\%, mostly because it took fewer trades.
-  \item The equal weight buy and hold returned $+9.9$\% (Sharpe 2.11), which is higher than both.
+  \item The XGBoost filter took 72 of the 269 setups.
+  \item It returned $-3.0$\% (Sharpe $-0.33$), compared to $+10.5$\% (Sharpe 0.81) for the unfiltered detector.
+  \item It reduced the max drawdown from 26.3\% to 14.6\%, mostly because it took fewer trades.
+  \item The equal weight buy and hold returned $+4.5$\% (Sharpe 0.72), which is higher than the XGBoost filter but lower than the unfiltered detector.
 \end{itemize}
 
 \begin{table}[t]
@@ -236,18 +236,18 @@ Table~\ref{tab:backtest} shows the backtest over the approximately 90-day test w
     \hline
     & \textbf{Return} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Trades} \\
     \hline
-    SPY hold            & $+3.5$\% & 0.91    & 3.5\%  & --  \\
-    QQQ hold            & $-4.5$\% & $-0.53$ & 10.3\% & --  \\
-    Equal-wt hold       & $+9.9$\% & 2.11    & 3.3\%  & --  \\
-    Unfiltered detector & $+4.1$\% & 0.47    & 18.8\% & 268 \\
-    XGBoost ($p \geq 0.5$) & $+2.2$\% & 0.43 & 7.8\%  & 71  \\
+    SPY hold            & $-2.1$\% & $-0.24$ & 11.3\% & --  \\
+    QQQ hold            & $-7.1$\% & $-0.59$ & 19.7\% & --  \\
+    Equal-wt hold       & $+4.5$\% & 0.72    & 11.4\% & --  \\
+    Unfiltered detector & $+10.5$\% & 0.81   & 26.3\% & 269 \\
+    XGBoost ($p \geq 0.5$) & $-3.0$\% & $-0.33$ & 14.6\% & 72  \\
     \hline
   \end{tabular}
   \caption{Backtest over the final test window. Each trade risks 1\% of the account. The equal weight hold is rebalanced every day.}
   \label{tab:backtest}
 \end{table}
 
-The model's picks earned a little more per trade than all the setups on the test set, 0.041R compared to 0.027R (Figure~\ref{fig:equity}). With ROC-AUC around 0.5, it is likely that the difference is due to noise. Total R was also lower for the model (2.9R vs 7.2R) because it took less trades.
+The model's picks earned less per trade than all the setups on the test set, $-0.032$R compared to $+0.051$R (Figure~\ref{fig:equity}). Even with ROC-AUC slightly above 0.5, the model did not pick the trades that made money. Total R was $-2.3$R for the model compared to $+13.6$R for taking every setup.
 
 \begin{figure}[t]
   \includegraphics[width=\columnwidth]{equity_curve.png}
@@ -255,7 +255,7 @@ The model's picks earned a little more per trade than all the setups on the test
   \label{fig:equity}
 \end{figure}
 
-Over the full history, the unfiltered detector averaged $+0.157$R per trade over 1,315 trades. This suggests the pullback pattern is mildly positive on its own, but our current features do not predict which setups will work.
+Over the full history, the unfiltered detector averaged $+0.138$R per trade over 1,336 trades. This suggests the pullback pattern is mildly positive on its own, but our current features do not predict which setups will work.
 \section{Progress}
 
 \paragraph{Plan from the Progress Report:}
@@ -280,7 +280,7 @@ Over the full history, the unfiltered detector averaged $+0.157$R per trade over
 
 \section*{Limitations}
 
-One limitation is that the Yahoo data covers only two years, which means we have a single market condition, an uptrend. The test period was also short (approximately 90 days with 268 setups), so the margin of error is big, as we have ROC-AUC 95\% confidence intervals of approximately $\pm$0.08. To account for this, we backtested the whole history of the stocks and got about 1,000 out-of-sample predictions. We did not account for commissions, slippage, or position limits, and set the risk per setup to 1R, which is 1\% of the account in the backtest. We chose 76 tickers, considering the availability of Yahoo Finance and GDELT data, which may bias the samples towards stocks that are more often covered by these sources. We also considered several combinations of features, target values, and models, which increases the risk of a multiple comparison problem, where a model may appear statistically significant even if it is not.
+One limitation is that the Yahoo data covers only two years, which means we have a single market condition, an uptrend. The test period was also short (approximately 90 days with 269 setups), so the margin of error is big, as we have ROC-AUC 95\% confidence intervals of approximately $\pm$0.08. To account for this, we backtested the whole history of the stocks and got about 1,000 out-of-sample predictions. We did not account for commissions, slippage, or position limits, and set the risk per setup to 1R, which is 1\% of the account in the backtest. We chose 76 tickers, considering the availability of Yahoo Finance and GDELT data, which may bias the samples towards stocks that are more often covered by these sources. We also considered several combinations of features, target values, and models, which increases the risk of a multiple comparison problem, where a model may appear statistically significant even if it is not.
 
 \section*{Team Contributions}
 
