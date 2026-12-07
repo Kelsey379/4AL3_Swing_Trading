@@ -43,6 +43,19 @@ Results go to data/processed, plots to data/plots, models to data/models.
 
 To compare the three ticker groups, run build_setups with `--group 1`, `2` and `3`, then `python -m scripts.compare_groups`
 
+For one group's backtest over the xgb test window, run `python -m scripts.group_results --group 1` (run train_xgb --group all first). The write-up for group 1 is in docs/group1_results.md
+
+**Experiments**
+
+Things we tested that are not in the final model (the "What we tried" table in the report). Run them in this order, since some use files from the ones before.
+
+- `python -m scripts.experiment_sp500 --pull --build` (S&P 500 tickers in config/sp500.yaml, pulls about 500 tickers), then build_macro_features and build_relative_features with `--group sp500`
+- `python -m scripts.build_relative_features --group all`, then add rs_spy_20, rs_spy_short and rs_rank_20 to the features in config/model.yaml and run `python -m scripts.walk_forward_xgb --group all --sets det+rel,all` (relative strength features, take them out again after)
+- `python -m scripts.experiment_targets --group all` (other targets and logistic regression), and `--group sp500` for the S&P 500 stocks
+- `python -m scripts.experiment_earnings --pull --build --eval` (earnings dates)
+- `python -m scripts.experiment_exits` (exit rules)
+- `python -m scripts.experiment_weights --test` (class weights and thresholds, slow)
+
 **Dashboard**
 
 `streamlit run dashboard/app.py` (run train_xgb first)
@@ -50,4 +63,4 @@ To compare the three ticker groups, run build_setups with `--group 1`, `2` and `
 **Tests**
 
 `pytest`
-Settings are in config/ (strategy.yaml for the setup and label rules, model.yaml for training, tickers.yaml for the groups). docs/setup_spec.md has more detail on the rules and features. The report is in documents/Proposal LaTeX.
+Settings are in config/ (strategy.yaml for the setup and label rules, model.yaml for training, tickers.yaml for the groups). docs/setup_spec.md has more detail on the rules and features. The final report is in documents/Final Report LaTeX, and the progress report is in documents/Proposal LaTeX.
