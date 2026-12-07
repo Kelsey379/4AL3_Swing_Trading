@@ -1,4 +1,4 @@
-\begin{thebibliography}{6}
+\begin{thebibliography}{8}
 \providecommand{\natexlab}[1]{#1}
 
 \bibitem[{Basak et~al.(2019)Basak, Kar, Saha, Khaidem, and
@@ -9,6 +9,14 @@ Suryoday Basak, Saibal Kar, Snehanshu Saha, Luckyson Khaidem, and Sudeepa~Roy
   direction of stock market prices using tree-based classifiers}.
 \newblock \emph{The North American Journal of Economics and Finance},
   47:552--567.
+
+\bibitem[{Chen and Guestrin(2016)}]{chen2016xgboost}
+Tianqi Chen and Carlos Guestrin. 2016.
+\newblock \href {https://doi.org/10.1145/2939672.2939785} {{XGBoost}: A
+  scalable tree boosting system}.
+\newblock In \emph{Proceedings of the 22nd {ACM} {SIGKDD} International
+  Conference on Knowledge Discovery and Data Mining}, KDD '16, pages 785--794,
+  New York, NY, USA. Association for Computing Machinery.
 
 \bibitem[{{Devera Team}(2026)}]{devera2026aienergy}
 {Devera Team}. 2026.
@@ -25,6 +33,13 @@ Christopher Krauss, Xuan~Anh Do, and Nicolas Huck. 2017.
   the {S\&P} 500}.
 \newblock \emph{European Journal of Operational Research}, 259(2):689--702.
 
+\bibitem[{Lo et~al.(2000)Lo, Mamaysky, and Wang}]{lo2000foundations}
+Andrew~W. Lo, Harry Mamaysky, and Jiang Wang. 2000.
+\newblock \href {https://doi.org/10.1111/0022-1082.00265} {Foundations of
+  technical analysis: Computational algorithms, statistical inference, and
+  empirical implementation}.
+\newblock \emph{The Journal of Finance}, 55(4):1705--1765.
+
 \bibitem[{L{\'o}pez~de Prado(2018)}]{lopezdeprado2018advances}
 Marcos L{\'o}pez~de Prado. 2018.
 \newblock \emph{Advances in Financial Machine Learning}.
@@ -39,10 +54,10 @@ Paul~C. Tetlock. 2007.
 \bibitem[{Zhang et~al.(2025)Zhang, Wang, Li, and Wang}]{zhuang2025machine}
 Hanyuan Zhang, Yankai Wang, Zexuan Li, and Xiaoyin Wang. 2025.
 \newblock \href {https://doi.org/10.1145/3767052.3767054} {Machine learning
-  models for bank customer churn prediction: A comparative study of lightgbm,
-  catboost, and xgboost}.
+  models for bank customer churn prediction: A comparative study of {LightGBM},
+  {CatBoost}, and {XGBoost}}.
 \newblock In \emph{Proceedings of the 2025 International Conference on Big
-  Data, Artificial Intelligence and Digital Economy}, BDAIE '25, page 6–16,
+  Data, Artificial Intelligence and Digital Economy}, BDAIE '25, pages 6--16,
   New York, NY, USA. Association for Computing Machinery.
 
 \end{thebibliography}
