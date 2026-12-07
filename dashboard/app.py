@@ -8,8 +8,8 @@ import pandas as pd
 import streamlit as st
 
 from common.config import PROCESSED_DIR, load_strategy, load_yaml
-from dashboard.probs import (at_threshold, bdays_old, in_group, last_bar, load_model, missing_files, pending_setups,
-                             score_setups, test_predictions)
+from dashboard.probs import (at_threshold, bdays_old, feature_breakdown, filter_setups, in_group, last_bar, load_model,
+                             missing_files, pending_setups, score_setups, test_details, test_predictions)
 from data_collection.ohlcv import TZ
 
 # run train_xgb first
@@ -17,6 +17,7 @@ from data_collection.ohlcv import TZ
 
 MODEL_GROUP = "all"  # only trained one model so far, on every ticker
 STALE_BDAYS = 2 # older than this = open setups prob closed
+EXIT_NAMES = {"tp": "Target", "sl": "Stop", "time": "Time limit"}
 
 
 @st.cache_data
@@ -26,7 +27,8 @@ def load_all():
     pending = score_setups(pending_setups(MODEL_GROUP), model, mcfg["features"])
     with open(PROCESSED_DIR / f"xgb_results_g{MODEL_GROUP}.json", encoding="utf-8") as f:
         results = json.load(f)
-    return mcfg, pending, test_predictions(MODEL_GROUP), results, last_bar(MODEL_GROUP)
+    test = test_details(test_predictions(MODEL_GROUP), mcfg["features"], MODEL_GROUP)
+    return mcfg, pending, test, results, last_bar(MODEL_GROUP)
 
 
 def pct(x, none="None picked"):
@@ -137,14 +139,58 @@ st.write(f"The test ROC-AUC was {results['test']['roc_auc']:.2f}, which is close
          f"so the scores should only be used as a rough guide."
          + ("" if "vix_close" in mcfg["features"] else " The macro features are not in the model yet."))
 
-with st.expander(f"All test setups ({len(t)})"):
-    t = t.sort_values("prob", ascending=False)
-    st.dataframe(pd.DataFrame({
-        "Ticker": t["ticker"],
-        "Signal (ET)": show_time(t["signal_time"]),
-        "Score": t["prob"],
-        "Picked": (t["prob"] >= threshold).map({True: "Yes", False: "No"}),
-        "Outcome": t["label"].map({1: "Win", 0: "Loss"}),
-        "R": t["ret_R"].round(2),
-    }), hide_index=True, width="stretch",
-            column_config={"Score": SCORE_COL, "R": st.column_config.NumberColumn("R", format="%+.2f")})
+# per setup breakdown, filter the test setups then look at one
+st.header("Per-setup breakdown", anchor=False)
+st.write("Filter the test setups to see which ones the model scored well or badly, then pick one setup to see "
+         "its trade and how its features compare to the other test setups.")
+c1, c2, c3, c4 = st.columns(4)
+tickers = c1.multiselect("Ticker", sorted(t["ticker"].unique()))
+outcomes = c2.multiselect("Outcome", ["Win", "Loss"])
+exits = c3.multiselect("Exit type", list(EXIT_NAMES), format_func=EXIT_NAMES.get)
+pick = c4.selectbox("Picked by the model", ["Any", "Yes", "No"])
+f = filter_setups(t, threshold, tickers, outcomes, exits, {"Any": None, "Yes": True, "No": False}[pick])
+f = f.sort_values("prob", ascending=False)
+
+st.markdown(f"#### {len(f)} of {len(t)} test setups")
+if f.empty:
+    st.write("No test setups match these filters.")
+    st.stop()
+st.dataframe(pd.DataFrame({
+    "Ticker": f["ticker"],
+    "Signal (ET)": show_time(f["signal_time"]),
+    "Score": f["prob"],
+    "Picked": (f["prob"] >= threshold).map({True: "Yes", False: "No"}),
+    "Outcome": f["label"].map({1: "Win", 0: "Loss"}),
+    "Exit": f["barrier"].map(EXIT_NAMES),
+    "Bars held": f["bars_held"],
+    "R": f["ret_R"].round(2),
+}), hide_index=True, width="stretch",
+    column_config={"Score": SCORE_COL, "R": st.column_config.NumberColumn("R", format="%+.2f")})
+st.caption(f"Win rate {pct(f['label'].mean())}, {pct((f['ret_R'] > 0).mean())} made money, "
+           f"average {r(f['ret_R'].mean())} per trade.")
+
+# one setup, highest score first
+names = {s.setup_id: f"{s.ticker}, {s.signal_time:%b %d %H:%M}, score {s.prob:.2f}" for s in f.itertuples()}
+sid = st.selectbox("Setup", list(names), format_func=names.get)
+row = f.set_index("setup_id").loc[sid]
+left, right = st.columns(2)
+with left:
+    st.subheader("Trade", anchor=False)
+    st.table(pd.DataFrame({"": [
+        f"{row['entry_time']:%Y-%m-%d %H:%M}", f"{row['entry_price']:.2f}", f"{row['stop']:.2f}",
+        f"{row['target']:.2f}", f"{row['exit_time']:%Y-%m-%d %H:%M}", f"{row['exit_price']:.2f}",
+        EXIT_NAMES.get(row["barrier"], row["barrier"]), f"{row['bars_held']:.0f}", r(row["ret_R"]),
+        "Win" if row["label"] == 1 else "Loss",
+    ]}, index=["Entry (ET)", "Entry price", "Stop", "Target", "Exit (ET)", "Exit price", "Exit type", "Bars held",
+               "R", "Outcome"]))
+    # time exits can make money but still count as losses
+    if row["barrier"] == "time" and row["ret_R"] > 0:
+        st.caption("This trade made money but is counted as a loss because it hit the time limit before the target.")
+with right:
+    st.subheader("Features", anchor=False)
+    fb = feature_breakdown(row, t, [c for c in mcfg["features"] if c in t.columns])
+    st.dataframe(fb, hide_index=True, width="stretch", column_config={
+        "feature": "Feature", "value": st.column_config.NumberColumn("Value", format="%.3f"),
+        "test_median": st.column_config.NumberColumn("Test median", format="%.3f"),
+        "percentile": st.column_config.ProgressColumn("Percentile", min_value=0.0, max_value=1.0, format="percent",
+                                                      help="Share of test setups in this group with a lower value.")})

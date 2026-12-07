@@ -40,3 +40,11 @@ lgbm_grid:
   learning_rate: [0.03, 0.1]
   n_estimators: [100, 300]
   min_child_samples: [10, 20, 40]
+
+# simple trained baseline, scripts.train_logreg
+logreg:
+  solver: lbfgs
+
+logreg_grid:
+  # smaller = stronger l2 penalty
+  C: [0.0001, 0.001, 0.01, 0.1, 1.0]

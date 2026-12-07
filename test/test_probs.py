@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from dashboard.probs import at_threshold, in_group, score_setups
+from dashboard.probs import at_threshold, feature_breakdown, filter_setups, in_group, score_setups
 
 
 def preds(probs, labels, rets):
@@ -42,3 +42,27 @@ def test_score_setups_uses_training_features():
 def test_score_setups_missing_feature():
     with pytest.raises(ValueError):
         score_setups(setups(), FakeModel(), ["rsi", "vix_close"])
+
+
+def detail():
+    return pd.DataFrame({"ticker": ["A", "B", "A", "B"], "prob": [0.2, 0.6, 0.7, 0.4], "label": [0, 1, 0, 1],
+                         "barrier": ["sl", "tp", "time", "tp"], "rsi": [30.0, 40.0, 50.0, np.nan]})
+
+
+def test_filter_setups_no_filters_keeps_all():
+    assert len(filter_setups(detail(), 0.5)) == 4
+
+
+def test_filter_setups_combined():
+    f = filter_setups(detail(), 0.5, tickers=["A"], outcomes=["Loss"], picked=True)
+    assert f["prob"].tolist() == [0.7]
+    assert len(filter_setups(detail(), 0.5, exits=["tp"], picked=False)) == 1
+
+
+def test_feature_breakdown_percentile():
+    t = detail()
+    fb = feature_breakdown(t.iloc[2], t, ["rsi"])
+    # 2 of the 3 non missing rsi values are lower than 50
+    assert np.isclose(fb.loc[0, "percentile"], 2 / 3)
+    assert np.isclose(fb.loc[0, "test_median"], 40.0)
+    assert np.isnan(feature_breakdown(t.iloc[3], t, ["rsi"]).loc[0, "percentile"])

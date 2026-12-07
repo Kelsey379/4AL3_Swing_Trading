@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
 
-from classifiers.dataset import add_basic_features, add_macro_features
+from classifiers.dataset import add_basic_features, add_macro_features, load_dataset
 from common.config import DATA_DIR, PROCESSED_DIR, tickers_for
 
 # data side of the dashboard, kept out of app.py so it can be tested
@@ -48,6 +48,41 @@ def missing_files(group="all"): # files needed + cmd that makes each
             PROCESSED_DIR / f"xgb_results_g{group}.json": f"python -m scripts.train_xgb --group {group}",
             PROCESSED_DIR / f"setups_g{group}.parquet" : f"python -m scripts.build_setups --group {group}"}
     return [(p.name, cmd) for p, cmd in need.items() if not p.exists()]
+
+
+DETAIL_COLS = ["barrier", "bars_held", "entry_time", "entry_price", "stop", "target", "exit_time", "exit_price"]
+
+
+def test_details(test, feats, group="all"):
+    # trade details + feature values for each test setup, for the per-setup breakdown
+    d = load_dataset(group)
+    cols = ["setup_id"] + DETAIL_COLS + [f for f in feats if f in d.columns]
+    return test.merge(d[cols], on="setup_id", how="left")
+
+
+def filter_setups(t, threshold, tickers=None, outcomes=None, exits=None, picked=None):
+    # empty / None filter = keep everything
+    keep = pd.Series(True, index=t.index)
+    if tickers:
+        keep &= t["ticker"].isin(tickers)
+    if outcomes:
+        keep &= t["label"].map({1: "Win", 0: "Loss"}).isin(outcomes)
+    if exits:
+        keep &= t["barrier"].isin(exits)
+    if picked is not None:
+        keep &= (t["prob"] >= threshold) == picked
+    return t[keep]
+
+
+def feature_breakdown(row, t, feats):
+    # one setups features vs every test setup, pct = share of test setups w/ a lower value
+    out = []
+    for f in feats:
+        col = t[f].dropna()
+        v = row[f]
+        pct = float((col < v).mean()) if len(col) and pd.notna(v) else np.nan
+        out.append({"feature": f, "value": v, "test_median": col.median() if len(col) else np.nan, "percentile": pct})
+    return pd.DataFrame(out)
 
 
 def in_group(df, group): # filter to one ticker group, all = no filter
