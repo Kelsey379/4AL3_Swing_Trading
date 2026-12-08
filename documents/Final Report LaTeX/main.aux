@@ -1,0 +1,99 @@
+\relax 
+\bibstyle{acl_natbib}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{krauss2017deep}
+\citation{lopezdeprado2018advances}
+\citation{zhuang2025machine}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Related Work}{1}{subsection.1.1}\protected@file@percent }
+\citation{basak2019predicting}
+\citation{tetlock2007giving}
+\citation{lo2000foundations}
+\citation{chen2016xgboost}
+\citation{lopezdeprado2018advances}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Dataset}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Data sources:}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Preprocessing:}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Setup detection:}{2}{section*.3}\protected@file@percent }
+\citation{lopezdeprado2018advances}
+\@writefile{toc}{\contentsline {paragraph}{Labeling:}{3}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Dataset properties:}{3}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Changes Since the Progress Report}{3}{subsection.2.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Detector setups and outcomes for ticker groups}}{3}{table.caption.6}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:groups}{{1}{3}{Detector setups and outcomes for ticker groups}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Features and Inputs}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Detector features:}{3}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Technical features:}{4}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Macro features:}{4}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Leakage prevention:}{4}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Feature selection.}{4}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Implementation}{4}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{XGBoost Model Description:}{4}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Hyperparameter Optimization:}{4}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{LightGBM Model Description:}{5}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Hyperparameter Optimization (LightGBM):}{5}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Baseline \& Classification:}{5}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Trading Results:}{5}{section*.18}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Classification results for the final test set. The base rate is 20.1\% wins, and every setup averaged $+0.045$R.}}{5}{table.caption.17}\protected@file@percent }
+\newlabel{tab:xgb-test}{{2}{5}{Classification results for the final test set. The base rate is 20.1\% wins, and every setup averaged $+0.045$R}{table.caption.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Backtest over the final test window. Each trade risks 1\% of the account.}}{5}{table.caption.19}\protected@file@percent }
+\newlabel{tab:xgb-backtest}{{3}{5}{Backtest over the final test window. Each trade risks 1\% of the account}{table.caption.19}{}}
+\@writefile{toc}{\contentsline {paragraph}{Simulated Account:}{5}{section*.20}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Walk-forward ablation over feature groups (1,037 out-of-sample predictions each).}}{6}{table.caption.22}\protected@file@percent }
+\newlabel{tab:ablation}{{4}{6}{Walk-forward ablation over feature groups (1,037 out-of-sample predictions each)}{table.caption.22}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Walk-forward ablation for LightGBM (1,037 out-of-sample predictions each).}}{6}{table.caption.23}\protected@file@percent }
+\newlabel{tab:lgbm-ablation}{{5}{6}{Walk-forward ablation for LightGBM (1,037 out-of-sample predictions each)}{table.caption.23}{}}
+\@writefile{toc}{\contentsline {paragraph}{Ablation:}{6}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Evaluation}{6}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Splitting:}{6}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cross-validation:}{6}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Classification metrics:}{6}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Trading metrics:}{6}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Baselines:}{6}{section*.28}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Walk-forward ROC-AUC for each time window and feature set, the values stay close to 0.5.}}{7}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:wf}{{1}{7}{Walk-forward ROC-AUC for each time window and feature set, the values stay close to 0.5}{figure.caption.30}{}}
+\@writefile{toc}{\contentsline {paragraph}{Results:}{7}{section*.29}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Cumulative R for model filtered trades compared to all of the detector setups.}}{7}{figure.caption.31}\protected@file@percent }
+\newlabel{fig:equity}{{2}{7}{Cumulative R for model filtered trades compared to all of the detector setups}{figure.caption.31}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Progress}{7}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Plan from the Progress Report:}{7}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What We Followed Through On:}{7}{section*.33}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces XGBoost confusion matrix for the final test set.}}{8}{table.caption.36}\protected@file@percent }
+\newlabel{tab:xgb-confusion}{{6}{8}{XGBoost confusion matrix for the final test set}{table.caption.36}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces XGBoost score histogram for wins and losses on the final test set.}}{8}{figure.caption.37}\protected@file@percent }
+\newlabel{fig:xgb-hist}{{3}{8}{XGBoost score histogram for wins and losses on the final test set}{figure.caption.37}{}}
+\@writefile{toc}{\contentsline {paragraph}{What Changed and Why:}{8}{section*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Error Analysis}{8}{section.7}\protected@file@percent }
+\newlabel{sec:errors}{{7}{8}{Error Analysis}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}XGBoost and Group 1}{8}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Approach:}{8}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Explanations from the progress report:}{8}{section*.38}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Test results for five equal groups sorted by XGBoost score.}}{8}{table.caption.40}\protected@file@percent }
+\newlabel{tab:xgb-quintiles}{{7}{8}{Test results for five equal groups sorted by XGBoost score}{table.caption.40}{}}
+\@writefile{toc}{\contentsline {paragraph}{What the model does well:}{8}{section*.39}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the model does poorly:}{8}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Error patterns:}{8}{section*.42}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Group 1 backtest over the final test window.}}{9}{table.caption.43}\protected@file@percent }
+\newlabel{tab:g1-backtest}{{8}{9}{Group 1 backtest over the final test window}{table.caption.43}{}}
+\@writefile{toc}{\contentsline {paragraph}{What we tried:}{9}{section*.44}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Changes we tested that are not in the final XGBoost model.}}{9}{table.caption.45}\protected@file@percent }
+\newlabel{tab:tried}{{9}{9}{Changes we tested that are not in the final XGBoost model}{table.caption.45}{}}
+\@writefile{toc}{\contentsline {paragraph}{Comparing Models:}{9}{section*.46}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Left: precision-recall curves for LightGBM and XGBoost on the final test set. Right: cumulative R of each model's picks and of all setups.}}{10}{figure.caption.47}\protected@file@percent }
+\newlabel{fig:model-compare}{{4}{10}{Left: precision-recall curves for LightGBM and XGBoost on the final test set. Right: cumulative R of each model's picks and of all setups}{figure.caption.47}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Future Fixes}{10}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Team Contributions}{10}{section.8}\protected@file@percent }
+\citation{devera2026aienergy}
+\bibdata{custom}
+\bibcite{basak2019predicting}{{1}{2019}{{Basak et~al.}}{{Basak, Kar, Saha, Khaidem, and Dey}}}
+\bibcite{chen2016xgboost}{{2}{2016}{{Chen and Guestrin}}{{}}}
+\bibcite{devera2026aienergy}{{3}{2026}{{Devera Team}}{{}}}
+\bibcite{krauss2017deep}{{4}{2017}{{Krauss et~al.}}{{Krauss, Do, and Huck}}}
+\bibcite{lo2000foundations}{{5}{2000}{{Lo et~al.}}{{Lo, Mamaysky, and Wang}}}
+\bibcite{lopezdeprado2018advances}{{6}{2018}{{L{\'o}pez~de Prado}}{{}}}
+\bibcite{tetlock2007giving}{{7}{2007}{{Tetlock}}{{}}}
+\bibcite{zhuang2025machine}{{8}{2025}{{Zhang et~al.}}{{Zhang, Wang, Li, and Wang}}}
+\gdef \@abspage@last{12}
