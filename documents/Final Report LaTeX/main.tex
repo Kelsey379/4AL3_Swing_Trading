@@ -211,6 +211,8 @@ Each setup is one row of data with 21 features, which are put into tree models, 
   \label{tab:xgb-backtest}
 \end{table}
 
+\paragraph{Simulated Account:} We also ran the test set through our trade simulation engine, which allows at most 10 open positions, limits each position to 25\% of the account and does not allow borrowing. With a cost of 0.05\% per side, XGBoost returned $+3.6$\% and taking every setup returned $+8.3$\%. The account could only hold 130 of the 268 setups, so the result for every setup depends on which trades are taken first. When we shuffled this order 300 times without costs, the median return was $+4.6$\%, about the same as XGBoost's $+4.7$\% without costs. This supports our finding that the model does not clearly beat the unfiltered detector. These returns are not directly comparable to Table~\ref{tab:xgb-backtest} because the simulator values open trades daily and sizes positions differently.
+
 \paragraph{Ablation:} To investigate which types of features are most important, we carried out a further walk-forward analysis using just detector, detector + technical, detector + macro and all features. 1,037 out-of-sample predictions were made for each (Table~\ref{tab:ablation}). Macro features provided the best ROC-AUC, while technical features did not add value. However, all 95\% confidence intervals contained 0.5. The mean profit for trading all setups was $+0.102$R during the same windows. Using all features, ROC-AUC values for the seven windows ranged from 0.45 to 0.59, so model performance varied over time.
 
 \begin{table}[t]
@@ -445,7 +447,7 @@ All team members worked on the suggested future improvements and proofread the r
 
 One limitation is that Yahoo only provides about two years of hourly data, so our results cover few market conditions. The test period is also short, with 268 setups and only 54 wins, so the ROC-AUC 95\% interval is about $\pm$0.09. One month, November 2026, had a large effect on the results. To account for this, we also used walk-forward evaluation, which gave 1,037 out-of-sample predictions. Our confidence intervals also treat setups as independent, so when trades overlap in time or change according to the market, our actual uncertainties may be higher than anticipated.
 
-Our backtests do not include commissions, slippage or position limits, and up to 22 trades were open at once when taking every test setup. Including costs would lower these returns, and position limits could change which trades are taken, so the returns should not be read as what a real account would earn. We built a trade simulation engine to address this, but the results in this report do not use it yet.
+Our main backtests do not include commissions, slippage or position limits, and up to 22 trades were open at once when taking every test setup. Including costs would lower these returns, and position limits change which trades are taken, so the returns should not be read as what a real account would earn. We tested both with our trade simulation script on the final test set, but the main tables and error analysis do not use it.
 
 We chose the 76 tickers based on the availability of Yahoo Finance and GDELT data, which may bias the sample towards stocks that are more often covered by these sources. Finally, we tried several combinations of features, targets and models, and viewed test results more than once during the project. This increases the risk of a multiple comparison problem, where a result may look significant by luck.
 

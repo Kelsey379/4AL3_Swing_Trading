@@ -34,6 +34,8 @@ Output goes to data/processed. dataset_gall.parquet has the same rows for every 
 - `python -m scripts.walk_forward_xgb --group all --compare` (runs each feature set over the full history)
 - `python -m scripts.walk_forward_lgbm --group all --compare`
 - `python -m scripts.run_baselines --group all --test-window` (run train_xgb first, it uses the xgb test dates)
+- `python -m scripts.run_backtest --group all` (simulated account with position limits, add `--cost-bps 5` for costs)
+- `python -m scripts.experiment_order` (shuffles which setups the simulated account takes first)
 - `python -m scripts.plot_xgb --group all`
 - `python -m scripts.plot_lgbm --group all`
 
