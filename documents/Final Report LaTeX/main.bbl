@@ -39,10 +39,10 @@ Paul~C. Tetlock. 2007.
 \bibitem[{Zhang et~al.(2025)Zhang, Wang, Li, and Wang}]{zhuang2025machine}
 Hanyuan Zhang, Yankai Wang, Zexuan Li, and Xiaoyin Wang. 2025.
 \newblock \href {https://doi.org/10.1145/3767052.3767054} {Machine learning
-  models for bank customer churn prediction: A comparative study of lightgbm,
-  catboost, and xgboost}.
+  models for bank customer churn prediction: A comparative study of {LightGBM},
+  {CatBoost}, and {XGBoost}}.
 \newblock In \emph{Proceedings of the 2025 International Conference on Big
-  Data, Artificial Intelligence and Digital Economy}, BDAIE '25, page 6–16,
+  Data, Artificial Intelligence and Digital Economy}, BDAIE '25, pages 6--16,
   New York, NY, USA. Association for Computing Machinery.
 
 \end{thebibliography}

@@ -53,46 +53,53 @@ This problem is difficult for 3 reasons:
 Due to this, we are not aiming for a super accurate model. We are aiming for one that is correct and does not leak. The project is a success if filtering setups with the model gives better trading results than taking every setup the detector finds or than just buying and holding.
 \subsection{Related Work}
 
-\citet{krauss2017deep} used neural networks, gradient-boosting trees and random forest to predict which S\&P 500 stocks would do better than the median the next day, based on past returns. Gradient-boosting trees performed similar to the other two methods, and results shrank in later years and with transaction costs. Like ours, their project uses tree-based methods to screen a large group of liquid stocks for short-term trades, but our model is tested across several time windows rather than one test period.
+\citet{krauss2017deep} used neural networks, gradient-boosting trees and random forests to predict which S\&P 500 stocks would do better than the median the next day, based on past returns. The gradient-boosting trees performed similarly to the other two methods, and results shrank in later years and with transaction costs. Like ours, their project uses tree-based methods to screen a large group of liquid stocks for short-term trades.
 
-In our work, we modified the triple barrier model made by \citet{lopezdeprado2018advances}, which classifies based on whether they reach a target, stop-loss, or time barrier. The book explains that k-fold cross-validation often has leaks in financial datasets due to the dependency between labels of overlapping transactions, so we use walk-forward splitting to train our model on historical data only. Our project is also different in that we use a rule detector and meta-labeling rather than having the model select long trades directly.
+For our project, we modified the triple-barrier method made by \citet{lopezdeprado2018advances}, which classifies trades based on whether they reach a target, stop-loss, or time barrier. The book explains that k-fold cross-validation often has leaks in financial datasets due to the dependency between labels of overlapping transactions. This is important as we must prevent the model from `seeing ahead' which would make the accuracy of our tests and training look much higher than it realistically is, giving misleading results. To prevent this, we use walk-forward splitting to train our model on historical data only. Our project is also different in that we use a rule detector and meta-labeling rather than having the model select long trades directly. This allows it to function not only as a moving average pullback strategy, but also to filter the setups to indicate which ones may be worthwhile investments. This is still the primary influence on our project and strategy, as the warnings about leakage and overfitting are why we use purged walk-forward results and don't just judge the model on one test period.
 
-\citet{zhuang2025machine} investigated the use of machine learning to identify customers who are likely to leave a bank. It evaluated eleven different machine learning models, including XGBoost, CatBoost, and LightGBM, using various data split ratios and sampling methods to address class imbalance. The research emphasized recall as its primary evaluation metric and identified numerous important predictors of churn. Like our project, it uses supervised machine learning, feature engineering, and gradient-boosting algorithms to predict binary outcomes while addressing class imbalance, but the two differ overall in terms of objective and application.
+\citet{zhuang2025machine} investigated the use of machine learning to identify customers who are likely to leave a bank. It evaluated eleven different machine learning models, including XGBoost, CatBoost, and LightGBM, using various data split ratios and sampling methods to address class imbalance. The research emphasized recall as its primary evaluation metric and identified numerous important predictors of churn. Like our project, it uses supervised machine learning, feature engineering, and gradient-boosting algorithms to predict binary outcomes with imbalanced classes. However, when compared to our project the loss case is different for us, missing a win is simply losing a trade opportunity, while a false positive loses money. For this reason, we have focused on precision and the mean R-value for selected setups, rather than recall. Since we work with imbalanced data, we also use class weights instead of resampling and we use walk-forward splitting rather than random splits to avoid leaking future information into the model.
 
-\citet{basak2019predicting} used random forests and XGBoost to predict whether a stock's price would rise or fall compared to its price a certain number of days earlier. Technical indicators like RSI and MACD were used as features, and the study showed high accuracy for medium to long-term predictions. Like our project, they used technical indicators as inputs to tree-based models, but we use them for individual pullback setups on 4-hour bars rather than to fixed-horizon direction, and our model did not find a reliable signal.
+\citet{basak2019predicting} used random forests and XGBoost to predict whether a stock's price would be higher or lower after a set number of days. Technical indicators like RSI and MACD were used as features, and the study showed high accuracy for medium to long-term predictions. Like our project, they used technical indicators as inputs to tree-based models, but we use them to classify individual pullback setups on 4-hour bars rather than fixed-horizon direction. However, our project is slightly more complex than this as short horizons are dominated by noise, and our label requires the price to reach a 3xATR target before a 1.5xATR stop, which only about 21\% of setups do. This means that for our applications, accuracy is not a particularly useful measurement, so we focus on precision and average R instead.
 
-\citet{tetlock2007giving} measured the pessimism of a daily Wall Street Journal column and found that high pessimism predicted lower market prices, and then a return to normal levels. The study concluded that media tone reflects investor sentiment rather than actual new information about the value of companies. It uses the tone of news as a signal for market movement, whereas we use GDELT tone across many news sources rather than a single column. We use it as a feature for classifying trades instead of for for predicting market returns directly.
+\citet{tetlock2007giving} measured the pessimism of a daily Wall Street Journal column and found that high pessimism predicted lower market prices, followed by a return to normal levels. The study concluded that media tone reflects investor sentiment rather than new information about the value of companies. We use GDELT tone across many news sources rather than a single column, and as a feature for classifying trades rather than for predicting market returns directly. Because Tetlock's effect is market-wide, it suggests news tone can describe overall conditions but not individual stocks, and our analysis also shows this, as macro features gave the best ablation result, but since they're identical for all setups at the time, they cannot separate good and bad setups that occur together.
+
+\citet{lo2000foundations} used kernel regression to detect stock patterns automatically in US equities, and a few of those were found to carry information for future returns. The approach we use in our detectors also converts the chart pattern into fixed rules. Our results are also consistent with their pattern findings, where the average gain in detected pullbacks across the full history is $+0.136$R per trade. However, our project also goes a step further to see if the model can detect good examples versus bad ones, which we found our model had difficulties doing.
+
+\citet{chen2016xgboost} introduced XGBoost, which is a regularized and scalable version of gradient-boosted trees. Trees are fit using the first and second derivatives of the loss function, while overfitting is controlled by regularization, learning rate shrinking and column sampling, all of which we use in our model. XGBoost also has a default direction for missing values in each split, which suits our data since GDELT coverage has gaps, and the method is overall very well fit for small and tabular datasets like the one we are using.
+
+We did not find anything in related work that changed our direction after the progress report. The class weights and thresholds we tested since then (Table~\ref{tab:tried}) came from TA feedback and our own results. The sources informed our original design instead, mainly the labels and purged splits from \citet{lopezdeprado2018advances}.
 
 \section{Dataset}
 
-\paragraph{Data sources:} We use hourly OHLCV data from Yahoo Finance, the yfinance library for 76 US stocks, and SPY and QQQ as benchmark indices. The 76 tickers are split into three groups -- group 1 consists of technology stocks, group 2 is media, real-estate, and industrial businesses, and group 3 has finance, energy and healthcare stocks. We have extracted the maximum amount of data points, which includes a 665-day window with a 60-day warmup for the indicators. We also get macro data from two other sources: Yahoo's daily VIX closes and the GDELT 2.0 database, which is compiled into hourly news counts and tone using Google BigQuery.
+\paragraph{Data sources:} Our project uses hourly OHLCV data from Yahoo Finance, through the yfinance library, for 76 US stocks, and SPY and QQQ as benchmark indices. The 76 tickers are split into three groups: group 1 consists of technology stocks, group 2 is media, real-estate, and industrial businesses, and group 3 has finance, energy and healthcare stocks. We have extracted the maximum amount of data points, which includes a 665-day window with a 60-day warmup for the indicators. We also get macro data from Yahoo's daily VIX closes and the GDELT 2.0 database, which is compiled into hourly news counts and tone using Google BigQuery.
 
-\paragraph{Preprocessing:} We store hourly bars locally, then resample them to two bars per trading day, one in the morning and one in the afternoon, while dropping any bars that are still in progress. To make sure our data stays clean, we flag invalid OHLCV values and remove any price jumps of over 20\% or days with only one bar.
+\paragraph{Preprocessing:} We store hourly bars locally, then resample them to two bars per trading day, one in the morning and one in the afternoon, while dropping any bars that are still in progress. To make sure our data stays clean, we check for invalid OHLCV values, price jumps of over 15\% and days with only one bar.
 
-\paragraph{Setup detection:} Each setup is a long moving average pullback, detected using a rule-based detector on the 4-hour bars. To be considered a valid setup, the following must be present:
+\paragraph{Setup detection:} Each setup is a long moving-average pullback, detected using a rule-based detector on the 4-hour bars. To be considered a valid setup, the following must be present:
 \begin{itemize}
   \item An uptrend, where the close and EMA20 are both above the SMA50 and the SMA50 is ascending in the last 10 bars
-  \item A pullback, wich RSI(14) is $\leq 55$ and where the recent low is within 0.5\% of the EMA20 in the last 3 bars
-  \item A bounce,  with the signal bar being above EMA20 and above the previous bar's high.
+  \item A pullback, where RSI(14) is $\leq 55$ and the recent low is within 0.5\% of the EMA20 in the last 3 bars
+  \item A bounce, with the signal bar being above EMA20 and above the previous bar's high
 \end{itemize}
 A trade entry is done on the next bar's opening, and there can only be one position per ticker, so new setups are ignored until the current trade is complete.
 
-\paragraph{Labeling:} Setups are then labeled using the triple-barrier technique \citep{lopezdeprado2018advances}. A stop is put 1.5×ATR below the entry, while the target is 3×ATR above it without exceeding 10 bars or 5 days in length. Setups are considered wins (1) if the target is hit, while time exits and stop losses are counted as losses (0). Incomplete trades are not labelled and excluded from the model training dataset. Every trade returns a value of $R = (\text{exit} - \text{entry}) / (\text{entry} - \text{stop})$, which will be used in backtesting. If both the stop and the target are reached in one 4-hour bar, the winner is determined by the hourly bar. However, this was not necessary for our sample.
+\paragraph{Labeling:} Setups are then labeled using the triple-barrier technique \citep{lopezdeprado2018advances}. A stop is put $1.5\times$ATR below the entry, while the target is $3\times$ATR above it, without exceeding 10 bars or 5 days in length. Setups are considered wins (1) if the target is hit, while time exits and stop losses are counted as losses (0). Incomplete trades are not labeled and are excluded from the model training dataset. Every trade returns a value of $R = (\text{exit} - \text{entry}) / (\text{entry} - \text{stop})$, which is used in backtesting. If both the stop and the target are reached in one 4-hour bar, the winner is determined by the hourly bar.
 
-\paragraph{Dataset properties:} A total of 1,342 setups were generated from the 76 tickers for the period of February 10, 2025 to December 4, 2026. Out of the 1,342 setups, 1,336 setups were labeled, and only 6 were open. Out of the 1,336 setups that were labeled, 21.5\%, 45.1\% and 33.4\% achieved their target, stopped or expired, respectively, showing that some classes are imbalanced. Overall, 46.3\% of trades were profitable, with an average profit/loss per trade of $+0.138$R and the median profit/loss is $-0.20$R. The average duration of a trade is 6.8 bars, and 14.6\% of setups triggered during the afternoon bar. Group 2 has relatively poor performance compared to other groups (Table~\ref{tab:groups}). In order of signal time, the setups are sorted into 1,053 training setups and 269 test setups (July 20 through November 27, 2026), with 14 setups in between dropped by the embargo.
+\paragraph{Dataset properties:} A total of 1,341 setups were generated from the 76 tickers for the period of February 10, 2025 to December 4, 2026. Out of the 1,341 setups, 1,335 were labeled, and only 6 were open. Out of the 1,335 setups that were labeled, 21.4\%, 45.1\% and 33.5\% achieved their target, stopped or expired, respectively, showing that the classes are imbalanced. Overall, 46.1\% of trades were profitable, with an average profit/loss per trade of $+0.136$R and a median profit/loss of $-0.22$R. The average duration of a trade is 6.8 bars, and 14.5\% of setups triggered during the afternoon bar. Group 2 again has relatively poor performance compared to the other groups (Table~\ref{tab:groups}). In order of signal time, the setups are sorted into 1,053 training setups (21.9\% wins) and 268 test setups (20.1\% wins, July 20 through November 27, 2026). Another 14 setups were removed so that no training trade overlaps the test period.
 
 \begin{table}[t]
   \centering
   \small
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{lrrrr}
     \hline
     & \textbf{Group 1} & \textbf{Group 2} & \textbf{Group 3} & \textbf{All} \\
     \hline
     Tickers         & 26     & 25     & 25     & 76     \\
-    Setups          & 457    & 405    & 480    & 1,342  \\
-    Hit target      & 23.6\% & 15.7\% & 24.3\% & 21.5\% \\
-    Profitable      & 47.7\% & 43.4\% & 47.5\% & 46.3\% \\
-    Avg R per trade & 0.200  & 0.033  & 0.166  & 0.138  \\
+    Setups          & 456    & 405    & 480    & 1,341  \\
+    Hit target      & 23.5\% & 15.7\% & 24.3\% & 21.4\% \\
+    Profitable      & 47.6\% & 43.1\% & 47.3\% & 46.1\% \\
+    Avg R per trade & 0.196  & 0.031  & 0.167  & 0.136  \\
     \hline
   \end{tabular}
   \caption{Detector setups and outcomes for ticker groups}
@@ -100,6 +107,10 @@ A trade entry is done on the next bar's opening, and there can only be one posit
 \end{table}
 
 \subsection{Changes Since the Progress Report}
+
+We did not change our data sources, tickers, detector rules or labels, and did not otherwise augment the data. The only change we have made to the data since the previous progress report was updating the price, VIX and GDELT data through early December. The window is still 665 days with a 60-day warmup, but it is counted back from the day the data is built, so it now starts in February 2025 instead of January 2025. The new data raised the total from 1,314 to 1,341 setups. Among labeled setups, 70 were added and 41 of the oldest were dropped. The update also moved the test period, which now includes November 2026. This was a difficult month since its 62 test setups averaged $-0.316$R and only 6 hit their target, so our final results are not directly comparable to the progress report.
+
+A number of our tickers also have very limited data. For example, both the EQR and SKYD tickers produced no setups and our ROKU prices end on November 6, 2026. All three of these are in group 2. The dataset is difficult for our models, where 21.4\% of labeled setups hit their target and winning and losing setups receive almost the same model scores (Section~\ref{sec:errors}). We kept the dataset because this difficulty is part of the problem we are studying and making the labels easier would change the question we set out to answer. We also did not create synthetic setups, since they might not reflect real market behaviour. We also experimented with different targets and a larger set of S\&P 500 stocks, but did not use them in our final dataset, as they added complexity but any positive impact on our resulting ROC-AUC and R-values was negligible.
 
 \section{Features and Inputs}
 
@@ -151,17 +162,80 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 
 \section{Implementation}
 
-\paragraph{Model Description:} For our model, we use XGBoost and LightGBM. XGBoost, which is a gradient-boosted decision tree machine learning framework, is used to predict whether each moving-average pullback setup is a win or a loss. Every setup has 21 features: 6 detector features (RSI, ATR, distances to EMA and SMA, trend gap, and time of day), 7 technical features (derived from MACD, volatility, and volume), and 8 macro features (derived from GDELT and VIX news tone). The training loss is the logistic loss, also known as binary cross-entropy, with wins weighted by the ratio of losses to wins to offset class imbalance. The optimization technique is gradient boosting; each new tree is fit to the first and second derivatives of the loss and added to the ensemble with a learning rate shrinkage factor. Regularization is performed through row and column subsampling and shallow trees. Because of the weighting, outputs are scores rather than calibrated probabilities.
+\paragraph{XGBoost Model Description:} XGBoost is a gradient boosting algorithm which predicts if a moving average pullback will succeed. There are 21 features used in total for this project, 6 relating to the detector (RSI, ATR and EMA/SMA distance, trend gap and time of day), 7 technical (based on MACD, volatility and volume), and 8 macro (from GDELT news sentiment and VIX). Binary cross-entropy is used as the loss function. As there is class imbalance, the model weights a win by the number of losses divided by the number of wins. Gradient boosting is then used to train the model. Trees are trained using the first and second derivatives of the loss and are then scaled by the learning rate and combined with the existing trees. Trees are regularized by limiting their depth, enforcing a minimum child weight and using a small learning rate along with 80\% sampling of rows and columns. Due to the weighting, the model does not output calibrated probabilities.
 
-\paragraph{Tuning Hyperparameters:} For tuning  of hyperparameters, we searched a 24-setting grid with tree depth of 2, 3 or 4, learning rate of 0.03 or 0.1, 100 or 300 trees, and a minimum child weight of 5 or 20. Each setting was scored by mean PR-AUC over expanding-window walk-forward folds in the training data. PR-AUC was used because of its fit for imbalanced labels.
+\paragraph{Hyperparameter Optimization:} We tested different hyperparameters: tree depth (2, 3 and 4), learning rate (0.03 and 0.1), number of trees (100 or 300) and minimum child weight (5 or 20). Each combination was assessed based on mean PR-AUC on 4 expanding window walk-forward splits of the training data. PR-AUC is more suitable for imbalanced classes. The best hyperparameters were a depth of 4, learning rate of 0.03, 100 trees and minimum child weight of 20, which resulted in a mean PR-AUC of 0.277.
 
-\paragraph{Baseline and Results:} The classification baselines are comparing against majority vote and chance. For trading, we compare against taking every setup the detector finds, the success criterion of our proposal, and against buy-and-hold of SPY, QQQ and an equal-weight basket of all stocks. The baseline of majority vote reaches 79.6\% accuracy on the test set (214 losses out of 269 predictions). At a threshold of 0.5, XGBoost reaches 64.7\% accuracy, with the difference indicating that accuracy on its own is uninformative. As a consequence, we compared precision and AUC with their chance levels. Precision was 22.2\% (slightly above the 20.4\% base rate), recall was 29.1\%, and the true skill statistic was about 0.03. Test ROC-AUC was around 0.553 against 0.5 for chance. Taking every setup earned roughly +0.05 R per trade over the test period against roughly -0.03 R for the 72 setups the model picked. Buy-and-hold SPY and QQQ returned $-2.1$\% and $-7.1$\% over the same dates, respectively. A walk-forward evaluation, which retrains before each of seven windows and produces about 1,000 out-of-sample predictions, gives per-window ROC-AUC between about 0.39 and 0.61, centred just above 0.5. With the current features, the model thus cannot be seen to give any reliable signal, which is consistent with the noise anticipated in the project proposal.
+% TODO Rishi: LightGBM description and tuning
 
-\paragraph{Ablation:} To see which feature groups are most relevant, we repeated the walk-forward evaluation with detector features only, detector plus technical, detector plus macro, and all features. None stayed above chance across all windows. Detector plus macro proved best in four windows (ROC-AUC about 0.61) but fell below 0.5 in others. Pooled over all 1,038 predictions, ROC-AUC is 0.518 (95\% interval 0.474 to 0.560) for detector only, 0.505 (0.464 to 0.547) with technical features, 0.549 (0.506 to 0.593) with macro features and 0.528 (0.484 to 0.570) with all features, so every interval except detector plus macro includes 0.5, and that one only just clears it.We also tested relative-strength features (each stock against SPY and against the other tickers) and dropped them because they did not help. Feature importances are flat, with macro features generally being best. Since macro values are identical for all setups at the same moment, this reflects how the trees split the data and is not evidence that these features predict outcomes.
+\paragraph{Baseline \& Classification:} We compare XGBoost's classification performance to majority vote and chance. Majority vote achieves 79.9\% test accuracy (268 setups, 214 losses) and XGBoost 68.3\% at a 0.5 prediction cut-off. As majority vote never makes a trade, accuracy is not a meaningful measure. Instead, we analyze precision and ROC-AUC relative to chance (shown in Table~\ref{tab:xgb-test}). Although XGBoost achieved a test ROC-AUC of 0.542, its 95\% confidence interval (0.457 to 0.628) still contains 0.5 and so it is not evidently better than chance. Precision was 23.7\%, marginally higher than the 20.1\% base rate. Recall was 25.9\%. LightGBM performed similarly, which makes sense as both are gradient-boosted trees using the same 21 features, so they are limited by the same weak features. We also tested logistic regression on an earlier version of the data, where its walk-forward ROC-AUC was 0.490 compared to 0.507 for XGBoost. XGBoost was slightly better, but both were close to chance.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lcc}
+    \hline
+    \textbf{Test set (268 setups)} & \textbf{XGBoost} & \textbf{LightGBM} \\
+    \hline
+    ROC-AUC        & 0.542    & 0.544    \\
+    PR-AUC         & 0.227    & 0.228    \\
+    Precision      & 23.7\%   & 23.2\%   \\
+    Recall         & 25.9\%   & 29.6\%   \\
+    TSS            & 0.049    & 0.049    \\
+    Setups picked  & 59       & 69       \\
+    Avg R of picks & $+0.061$ & $+0.042$ \\
+    \hline
+  \end{tabular}
+  \caption{Classification results for the final test set. The base rate is 20.1\% wins, and every setup averaged $+0.045$R.}
+  \label{tab:xgb-test}
+\end{table}
+
+\paragraph{Trading Results:} For trading, we assess XGBoost's performance relative to both 1) all setups identified by the detector (the success metric in our proposal) and 2) constant position holdings in SPY, QQQ and an equally weighted index of all stocks. Table~\ref{tab:xgb-backtest} displays the backtest results for the test window. XGBoost outperformed SPY and QQQ but underperformed both the equal weighted index and the unfiltered detector. Although XGBoost's average profit per trade ($+0.061$R) was slightly greater than for all setups ($+0.045$R), the 95\% confidence interval for the difference ($-0.292$ to $+0.327$) suggests that this could be due to random factors. Reduced maximum drawdown largely stems from XGBoost making far fewer trades. The model failed to outperform the unfiltered detector, which was our primary aim. Likely causes for this include noisy data, limited data and features which do not provide much information regarding setups.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrr}
+    \hline
+    & \textbf{Return} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Trades} \\
+    \hline
+    SPY hold               & $-2.1$\% & $-0.24$ & 11.3\% & --  \\
+    QQQ hold               & $-7.1$\% & $-0.59$ & 19.7\% & --  \\
+    Equal-wt hold          & $+4.5$\% & 0.72    & 11.4\% & --  \\
+    Unfiltered detector    & $+8.9$\% & 0.72    & 27.7\% & 268 \\
+    XGBoost ($p \geq 0.5$) & $+3.0$\% & 0.50    & 14.0\% & 59  \\
+    \hline
+  \end{tabular}
+  \caption{Backtest over the final test window. Each trade risks 1\% of the account.}
+  \label{tab:xgb-backtest}
+\end{table}
+
+\paragraph{Simulated Account:} We also ran the test set through our trade simulation engine, which allows at most 10 open positions, limits each position to 25\% of the account and does not allow borrowing. With a cost of 0.05\% per side, XGBoost returned $+3.6$\% and taking every setup returned $+8.3$\%. The account could only hold 130 of the 268 setups, so the result for every setup depends on which trades are taken first. When we shuffled this order 300 times without costs, the median return was $+4.6$\%, about the same as XGBoost's $+4.7$\% without costs. This supports our finding that the model does not clearly beat the unfiltered detector. These returns are not directly comparable to Table~\ref{tab:xgb-backtest} because the simulator values open trades daily and sizes positions differently.
+
+\paragraph{Ablation:} To investigate which types of features are most important, we carried out a further walk-forward analysis using just detector, detector + technical, detector + macro and all features. 1,037 out-of-sample predictions were made for each (Table~\ref{tab:ablation}). Macro features provided the best ROC-AUC, while technical features did not add value. However, all 95\% confidence intervals contained 0.5. The mean profit for trading all setups was $+0.102$R during the same windows. Using all features, ROC-AUC values for the seven windows ranged from 0.45 to 0.59, so model performance varied over time.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \resizebox{\columnwidth}{!}{\begin{tabular}{lccc}
+    \hline
+    \textbf{XGBoost features} & \textbf{ROC-AUC} & \textbf{95\% interval} & \textbf{Avg R of picks} \\
+    \hline
+    Detector only        & 0.516 & 0.471--0.559 & $+0.160$ \\
+    Detector + technical & 0.497 & 0.456--0.540 & $+0.129$ \\
+    Detector + macro     & 0.539 & 0.496--0.582 & $+0.138$ \\
+    All 21               & 0.533 & 0.491--0.576 & $+0.182$ \\
+    \hline
+  \end{tabular}}
+  \caption{Walk-forward ablation over feature groups (1,037 out-of-sample predictions each).}
+  \label{tab:ablation}
+\end{table}
 
 \section{Evaluation}
 
-\paragraph{Splitting:} Setups are sorted by signal time. The last 20\% (269 setups) is the final test set and the first 80\% (1,053 setups after the embargo) is used for training. A random split would let the model learn from setups that happen at the same time as the test setups, which inflates results. We also use a 3-day embargo, so training trades have to close at least 3 days before the test window starts. This means trade outcomes do not overlap with the test period.
+\paragraph{Splitting:} Setups are sorted by signal time. The last 20\% (268 setups) is the final test set and the first 80\% (1,053 setups after the embargo) is used for training. A random split would let the model learn from setups that happen at the same time as the test setups, which inflates results. We also use a 3-day embargo, so training trades have to close at least 3 days before the test window starts. This means trade outcomes do not overlap with the test period.
 
 \paragraph{Cross-validation:} Hyperparameters are only tuned on the training set, they use expanding-window walk-forward folds.
 \begin{itemize}
@@ -171,11 +245,11 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 \end{itemize}
 To have a stronger check, a full walk-forward run retrains the model across 8 time windows over the whole history and scores each window on data it has not seen.
 
-\paragraph{Classification metrics:} Only about 21\% of test setups are wins, which makes it inaccurate. These get reported:
+\paragraph{Classification metrics:} Only about 20\% of test setups are wins, which makes it inaccurate. These get reported:
 \begin{itemize}
   \item precision, which is the amount of predicted wins that actually win
   \item recall, which is the share of actual wins that the model predicts as wins
-  \item PR-AUC, compared against the 21\% base rate
+  \item PR-AUC, compared against the 20\% base rate
   \item ROC-AUC, 0.5 means random ranking
   \item TSS (true skill statistic), which is recall minus the false positive rate, where 0 means no skill
 \end{itemize}
@@ -190,29 +264,11 @@ To have a stronger check, a full walk-forward run retrains the model across 8 ti
 \end{itemize}
 The unfiltered detector is the main baseline. If the model does not beat it, the model does not add value.
 
-\paragraph{Results:} Table~\ref{tab:test} shows the test set results. Both models rank winners slightly above chance (ROC-AUC 0.55 and 0.56), but with only 269 test setups this is within the margin of error, and precision is only about 2 points above the base rate.
+\paragraph{Results:} Table~\ref{tab:xgb-test} shows the test set results. Neither model decides winners against losers clearly better than chance, and both have precision only slightly above the base rate.
 
-\begin{table}[t]
-  \centering
-  \small
-  \begin{tabular}{lcc}
-    \hline
-    \textbf{Test set (269 setups)} & \textbf{XGBoost} & \textbf{LightGBM} \\
-    \hline
-    ROC-AUC   & 0.55   & 0.56   \\
-    PR-AUC    & 0.23   & 0.22   \\
-    Precision & 22.2\% & 23.1\% \\
-    Recall    & 29.1\% & 27.3\% \\
-    TSS       & 0.03   & 0.04   \\
-    \hline
-  \end{tabular}
-  \caption{Classification result for the final test set. The base rate is 20.4\% wins.}
-  \label{tab:test}
-\end{table}
+While tuning, the best settings scored 0.28 (XGBoost) and 0.30 (LightGBM) PR-AUC, compared to fold base rates of 0.20 to 0.27. This looked like a small edge, but it mostly disappeared on the test set. Picking the best of 24 (XGBoost) or 36 (LightGBM) settings on only about 1,000 rows gives a score that is good but only because of luck. Both models also picked the largest minimum leaf size, which is what tuning tends to do when there not much of a real pattern to find.
 
-While tuning, the best settings scored about 0.28 (XGBoost) and 0.30 (LightGBM) PR-AUC, compared to fold base rates of 0.20 to 0.27. This looked like a small edge, but it disappeared on the test set. Picking the best of 24 (XGBoost) or 36 (LightGBM) settings on only about 1,000 rows gives a score that is good but only because of luck. Both models also picked the largest minimum leaf size, which is what tuning tends to do when there not much of a real pattern to find.
-
-The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models and all the feature sets, ROC-AUC is between 0.51 and 0.55, and every 95\% confidence interval has 0.5 except XGBoost with detector plus macro features (0.51 to 0.59). ROC-AUC for individual windows ranges from 0.39 to 0.61 where there s no steady trend, which indicates luck and not a skill that will hold over time.
+The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models and all the feature sets, ROC-AUC is between 0.49 and 0.54, and every 95\% confidence interval has 0.5. ROC-AUC for individual windows ranges from 0.38 to 0.70 where there s no steady trend, which indicates luck and not a skill that will hold over time.
 
 \begin{figure}[t]
   \includegraphics[width=\columnwidth]{wf_roc_by_window_gall_compare.png}
@@ -220,34 +276,15 @@ The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models a
   \label{fig:wf}
 \end{figure}
 
-Table~\ref{tab:backtest} shows the backtest over the approximately 90-day test window.
+Table~\ref{tab:xgb-backtest} shows the backtest over the approximately 90-day test window.
 \begin{itemize}
-  \item The XGBoost filter took 72 of the 269 setups.
-  \item It returned $-3.0$\% (Sharpe $-0.33$), compared to $+10.5$\% (Sharpe 0.81) for the unfiltered detector.
-  \item It reduced the max drawdown from 26.3\% to 14.6\%, mostly because it took fewer trades.
-  \item The equal weight buy and hold returned $+4.5$\% (Sharpe 0.72), which is higher than the XGBoost filter but lower than the unfiltered detector.
+  \item The XGBoost filter took 59 of the 268 setups.
+  \item It returned $+3.0$\% (Sharpe 0.50), compared to $+8.9$\% (Sharpe 0.72) for the unfiltered detector.
+  \item It reduced the max drawdown from 27.7\% to 14.0\%, mostly because it took fewer trades.
+  \item The equal weight buy and hold, rebalanced every day, returned $+4.5$\% (Sharpe 0.72), which is higher than XGBoost but lower than the unfiltered detector.
 \end{itemize}
 
-\begin{table}[t]
-  \centering
-  \small
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{lrrrr}
-    \hline
-    & \textbf{Return} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Trades} \\
-    \hline
-    SPY hold            & $-2.1$\% & $-0.24$ & 11.3\% & --  \\
-    QQQ hold            & $-7.1$\% & $-0.59$ & 19.7\% & --  \\
-    Equal-wt hold       & $+4.5$\% & 0.72    & 11.4\% & --  \\
-    Unfiltered detector & $+10.5$\% & 0.81   & 26.3\% & 269 \\
-    XGBoost ($p \geq 0.5$) & $-3.0$\% & $-0.33$ & 14.6\% & 72  \\
-    \hline
-  \end{tabular}
-  \caption{Backtest over the final test window. Each trade risks 1\% of the account. The equal weight hold is rebalanced every day.}
-  \label{tab:backtest}
-\end{table}
-
-The model's picks earned less per trade than all the setups on the test set, $-0.032$R compared to $+0.051$R (Figure~\ref{fig:equity}). Even with ROC-AUC slightly above 0.5, the model did not pick the trades that made money. Total R was $-2.3$R for the model compared to $+13.6$R for taking every setup.
+The model's picks earned a little more per trade than all the setups on the test set, 0.061R compared to 0.045R (Figure~\ref{fig:equity}). With ROC-AUC around 0.5, it is likely that the difference is due to noise. Total R was also lower for the model (3.6R vs 12.1R) because it took less trades.
 
 \begin{figure}[t]
   \includegraphics[width=\columnwidth]{equity_curve.png}
@@ -255,7 +292,7 @@ The model's picks earned less per trade than all the setups on the test set, $-0
   \label{fig:equity}
 \end{figure}
 
-Over the full history, the unfiltered detector averaged $+0.138$R per trade over 1,336 trades. This suggests the pullback pattern is mildly positive on its own, but our current features do not predict which setups will work.
+Over the full history, the unfiltered detector averaged $+0.136$R per trade over 1,335 trades. This suggests the pullback pattern is mildly positive on its own, but our current features do not predict which setups will work.
 \section{Progress}
 
 \paragraph{Plan from the Progress Report:}
@@ -265,36 +302,160 @@ Over the full history, the unfiltered detector averaged $+0.138$R per trade over
 \paragraph{What Changed and Why:}
 
 \section{Error Analysis}
+\label{sec:errors}
 
-\paragraph{Approach:}
+\subsection{XGBoost and Group 1}
 
-\paragraph{What the Model Does Well:}
+\paragraph{Approach:} We used a confusion matrix (Table~\ref{tab:xgb-confusion}) and score distribution chart for all 268 predictions of the test set. The test results were analyzed per score, month, exit type, and ticker group. We also analyzed those setups which showed the largest error.
 
-\paragraph{What the Model Does Poorly:}
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lcc}
+    \hline
+    & \textbf{Skipped} & \textbf{Picked} \\
+    \hline
+    Actual loss & 169 & 45 \\
+    Actual win  & 40  & 14 \\
+    \hline
+  \end{tabular}
+  \caption{XGBoost confusion matrix for the final test set.}
+  \label{tab:xgb-confusion}
+\end{table}
 
+The model found 14 out of 54 wins, and 45 out of its 59 picks were losses. This is because the score distribution (Figure~\ref{fig:xgb-hist}) demonstrates that wins and losses coincide almost completely, with average scores of 0.42 and 0.41 respectively.
+
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{prob_hist.png}
+  \caption{XGBoost score histogram for wins and losses on the final test set.}
+  \label{fig:xgb-hist}
+\end{figure}
+
+\paragraph{Explanations from the progress report:} We previously suggested that a noisy target, overfitting and weak features explained our results. The final results support all three.
+\begin{itemize}
+  \item \textbf{Overfitting:} XGBoost's ROC-AUC was 0.894 on the training set but only 0.542 on the test set. In the four validation folds, it averaged 0.529. The model still learns patterns that do not carry over to new data, even with shallow trees and subsampling.
+  \item \textbf{Weak features:} On the training set, no single feature had a ROC-AUC more than 0.06 away from 0.5. Some features are also redundant. For example, ATR percentage and 20-bar volatility have a correlation of 0.92.
+  \item \textbf{Noisy target:} Setups with similar scores often had opposite outcomes, and some profitable trades are labeled as losses (see Error patterns).
+\end{itemize}
+
+\paragraph{What the model does well:} The model is somewhat able to recognize the worst setups. We ranked the test setups in five groups based on their score (Table~\ref{tab:xgb-quintiles}). The lowest group contained the smallest number of wins and was the only group that lost money on average. The model also gave low scores for the setups in November and picked only 4 of the 62 setups in this month.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \hline
+    \textbf{Score group} & \textbf{Avg score} & \textbf{Win rate} & \textbf{Avg R} \\
+    \hline
+    Lowest 20\%  & 0.24 & 14.8\% & $-0.258$ \\
+    20--40\%     & 0.35 & 22.6\% & $+0.155$ \\
+    40--60\%     & 0.41 & 16.7\% & $+0.060$ \\
+    60--80\%     & 0.48 & 22.6\% & $+0.237$ \\
+    Highest 20\% & 0.58 & 24.1\% & $+0.035$ \\
+    \hline
+  \end{tabular}
+  \caption{Test results for five equal groups sorted by XGBoost score.}
+  \label{tab:xgb-quintiles}
+\end{table}
+
+\paragraph{What the model does poorly:} It cannot find the best setups. The highest score group got an average of only $+0.035$R, which is lower than all three groups below it. Even the slight edge that this model has is contingent upon the month of November. Without November, ROC-AUC is reduced to 0.489 (95\% interval 0.390 to 0.586).
+
+\paragraph{Error patterns:}
+\begin{itemize}
+  \item \textbf{Reacting to the market, not the setup:} For the wins the model found, the average VIX was 16.1 while it was 18.2 for the wins it missed. On November 23, DIS and LYV had 0.21 and 0.22 in score while the VIX was at 35.9, but they both reached their targets. VIX and GDELT values are common to all stocks at the same time so they cannot differentiate between setups that happen together.
+  \item \textbf{Extended trends:} The average of false positives was 5.8\% above SMA50 compared to 4.3\% for the correct picks. PANW and CRWD on October 9 had the two highest scores from the false positives group (both scored 0.69). Both were about 11\% above SMA50 and both were stopped out.
+  \item \textbf{Losses larger than 1R:} The price may gap through the stop. AMGN on September 1 and AAPL on July 24 both scored about 0.55 and had 3.68R and 3.18R losses respectively.
+  \item \textbf{Strict labels:} From the 45 false positives, there were 17 time exits and 14 of them made money ($+0.72$R on average), but they count as errors because they did not reach the full target.
+  \item \textbf{Group 1 (technology):} Group 1 averaged $+0.196$R over the full history, the best of the three groups, but lost money during the test period (Table~\ref{tab:g1-backtest}). The model failed to add any value. Its ROC-AUC was 0.515 (95\% confidence interval from 0.357 to 0.670), and its precision was about the same as the base rate. It made smaller losses only because it took fewer trades, as its picks performed worse on average. Holding all group 1 stocks equally would have resulted in a loss of 2.7\%.
+\end{itemize}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{lrr}
+    \hline
+    \textbf{Group 1 test setups} & \textbf{Unfiltered detector} & \textbf{XGBoost picks} \\
+    \hline
+    Trades     & 95        & 26       \\
+    Hit target & 15.8\%    & 15.4\%   \\
+    Avg R      & $-0.119$  & $-0.305$ \\
+    Total R    & $-11.3$   & $-7.9$   \\
+    Return     & $-11.5$\% & $-7.8$\% \\
+    Max DD     & 18.4\%    & 9.7\%    \\
+    \hline
+  \end{tabular}
+  \caption{Group 1 backtest over the final test window.}
+  \label{tab:g1-backtest}
+\end{table}
+
+The model also picked group 1 setups most often, taking 27\% of the setups there versus 16\% in group 2 and 21\% in group 3. It possibly learned to prefer attributes of technology stocks which were profitable in training data but not during testing. Half of its picks in group 1 occurred in August, so many of those trades were done under the same market conditions. October was the month when it made its largest loss, 5.5R from 5 picks.
+
+\paragraph{What we tried:} We also tested several changes to the model, which are not part of the final version (Table~\ref{tab:tried}). Some tests used earlier versions of the data, so their values are not directly comparable to our final results.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.34\columnwidth}p{0.6\columnwidth}}
+    \hline
+    \textbf{Change} & \textbf{Result} \\
+    \hline
+    Relative strength features & ROC-AUC of 0.521, compared to 0.519 without them \\
+    Other targets (profitable, not stopped out) & ROC-AUC of 0.528 and 0.515, compared to 0.507 for the original target \\
+    Return as the target & Almost no correlation with actual returns (0.02) \\
+    S\&P 500 stocks & ROC-AUC of 0.506 over 8,024 predictions \\
+    Exit rules & No improvement in average R on S\&P 500 stocks outside our 76 \\
+    Earnings date features & ROC-AUC rose from 0.500 to 0.546 on S\&P 500 stocks outside our 76, with no clear gain in average R \\
+    Class weights & ROC-AUC of 0.515 to 0.527 on training folds for all three weights \\
+    Features, weights and threshold combined & Test ROC-AUC of 0.529 and 0.547 for two combinations, compared to 0.542 for the final model. An earlier run reached 0.608, but this did not repeat \\
+    \hline
+  \end{tabular}
+  \caption{Changes we tested that are not in the final XGBoost model.}
+  \label{tab:tried}
+\end{table}
+
+% TODO Rishi: LightGBM vs XGBoost + group 2, Rhea: group 3 + error examples
 \paragraph{Comparing Models:}
 
-\paragraph{Error Patterns:}
+\subsection{Future Fixes}
 
-\paragraph{Future Fixes:}
+If we were to continue working on the model, the following steps would be taken for each identified problem:
+\begin{itemize}
+  \item \textbf{Overfitting:} remove redundant features and use stronger regularization.
+  \item \textbf{Market features:} include more stock-specific features, such as earnings dates and company news, making the model less reliant on market-level variables.
+  \item \textbf{Extended trends:} run an analysis on maximum deviation between price and SMA50.
+  \item \textbf{Large losses:} decrease the position size when there is a risk of gap, especially before the earnings report.
+  \item \textbf{Labels:} using return as the target variable, or treating profitable time exits separately from stop-outs, did not help (Table~\ref{tab:tried}), so we would try these again after finding stronger features.
+  \item \textbf{Group 1:} include sector trends as features and validate by groups.
+  \item \textbf{Threshold and weights:} our tests of these did not give consistent results, so we would define those based on validation folds and confirm them on new data, rather than setting them to 0.5 and the ratio of loss/win.
+\end{itemize}
+
+\section{Team Contributions}
+
+Team member contributions from the proposal to the final project submission are detailed below.
+
+Kelsey developed the GitHub repository and produced the code to import and re-sample OHLCV data into 4 hourly intervals. She then produced the setup detection and triple barrier labeling code. Tests were also produced. Kelsey produced the common leakage code and applied this to the macro-features. She trained and optimized the XGBoost algorithm on a purged train/test split. She analyzed model performance (including win rate, Sharpe ratio and max drawdown) and produced plots, and specifically a model performance dashboard for each setup. Additional experiments were carried out for different target and stop-loss criteria, along with additional company features and a greater number of S\&P 500 tickers. Following the progress report, Kelsey refreshed the data, re-trained models and analyzed performance again. She also analyzed various classification weighting and decision boundary options. Group 1 back-testing was successfully completed and an analysis of XGBoost errors was produced. The dashboard has been further enhanced to provide more informative messages relating to file and data age. For the final report, Kelsey drafted the `Related Work', `Dataset', `Implementation' (XGBoost), `Error Analysis' (XGBoost and Group 1), `Team Contributions', `Limitations' and `AI Disclosure' sections.
+
+Rishi developed a pipeline to analyze and extract both the GDELT and VIX macro-feature data using BigQuery. This comprised data aggregation, caching and feature production. Features were then joined to the setup data. He also produced the macro-leakage code and successfully trained and optimized LightGBM. Post progress report, Rishi developed a trade engine that allows for trade size restriction, calculation of trade size and inclusion of trade costs. He also analyzed LightGBM and XGBoost error performance and analyzed group 2 outputs. For the final report, Rishi drafted the `Macro features', `Implementation' (LightGBM) and `Progress' sections and collated the complete `Implementation' section.
+
+Rhea developed a connection to the GDELT data on BigQuery. She then produced code for technical indicators (for example: EMA, SMA, ATR and RSI) and technical features (including MACD, volatility and volume) and the associated leakage analyses. Rhea also managed the data production and refinement process and analyzed inter-ticker group setup-detection outputs. She also produced baseline trading approaches including buy-and-hold and raw setup detection. Following the progress report, Rhea further refined the GitHub repository. Group 3 outputs were analyzed and an aggregate set of summary plots was produced. Rhea analyzed both general and exit-specific model error performance. For the final report, Rhea drafted the `Introduction', `Detector features', `Technical features', `Baselines' and `Evaluation' sections.
+
+All team members worked on the suggested future improvements and proofread the report.
 
 \section*{Limitations}
 
-One limitation is that the Yahoo data covers only two years, which means we have a single market condition, an uptrend. The test period was also short (approximately 90 days with 269 setups), so the margin of error is big, as we have ROC-AUC 95\% confidence intervals of approximately $\pm$0.08. To account for this, we backtested the whole history of the stocks and got about 1,000 out-of-sample predictions. We did not account for commissions, slippage, or position limits, and set the risk per setup to 1R, which is 1\% of the account in the backtest. We chose 76 tickers, considering the availability of Yahoo Finance and GDELT data, which may bias the samples towards stocks that are more often covered by these sources. We also considered several combinations of features, target values, and models, which increases the risk of a multiple comparison problem, where a model may appear statistically significant even if it is not.
+One limitation is that Yahoo only provides about two years of hourly data, so our results cover few market conditions. The test period is also short, with 268 setups and only 54 wins, so the ROC-AUC 95\% interval is about $\pm$0.09. One month, November 2026, had a large effect on the results. To account for this, we also used walk-forward evaluation, which gave 1,037 out-of-sample predictions. Our confidence intervals also treat setups as independent, so when trades overlap in time or change according to the market, our actual uncertainties may be higher than anticipated.
 
-\section*{Team Contributions}
+Our main backtests do not include commissions, slippage or position limits, and up to 22 trades were open at once when taking every test setup. Including costs would lower these returns, and position limits change which trades are taken, so the returns should not be read as what a real account would earn. We tested both with our trade simulation script on the final test set, but the main tables and error analysis do not use it.
 
-Below is a summary of each team member's work since the proposal:
+We chose the 76 tickers based on the availability of Yahoo Finance and GDELT data, which may bias the sample towards stocks that are more often covered by these sources. Finally, we tried several combinations of features, targets and models, and viewed test results more than once during the project. This increases the risk of a multiple comparison problem, where a result may look significant by luck.
 
-Kelsey set up the GitHub repository, implemented the OHLCV data pull and resampling to 4-hour bars, wrote the setup detector and triple barrier labeler, and wrote the tests for them. Kelsey also implemented the shared leakage detection, which was run on all of the macro features. She also trained and tuned XGBoost on a purged time split, including the full-history evaluation step, the backtest metrics such as win rate, Sharpe ratio, and maximum drawdown, and the result visualization including the dashboard for per-setup model scores.
-
-Rishi created the GDELT and VIX macro data pipeline using BigQuery aggregation, caching, and macro features, and merged them with setups. He also wrote the macro leakage check script, and completed the LightGBM training.
-
-Rhea set up access to the GDELT dataset through BigQuery, implemented an indicator library (including EMA, SMA, ATR, RSI, and MACD), implemented technical features such as MACD, volatility, volume and their leakage checks. She was also responsible for dataset compilation and cleaning, detector output comparison for ticker groups and definition of baseline strategies such as the buy-and-hold and the unfiltered detector.
+One other limitation is that our results are based on only a moving-average pullback on 4-hour bars with fixed stop, target and time limits, and don't show whether this model would work with other strategies and setups. Also, our news and VIX features describe the current market overall and not individual companies, so the model doesn't know much about events that affect only a single stock.
 
 \section*{AI Disclosure}
 
-Throughout the project up to this point our team has used a couple of AI models such as Claude, Google's Gemini and ChatGPT to learn more about the specific models and concepts used in our project. We used them to explain more about XGBoost and LightGBM functionality, complex parts of the feature engineering and our result interpretation. We also used them to help extract numbers from our plots of the results in the baselines section, which have been verified against our own work. For code implementation, Claude was used to debug the code and help with some code reviews, as well as to suggest implementation approaches and fixes for the nested walk-forward evaluation with purged and embargoed time splits, and the triple-barrier labeler. Claude was also used for formatting \LaTeX{} tables and the report document to render it correctly. The team has made sure to thoroughly review, understand, and validate any AI-generated information or code, to ensure it fits with the project and our understanding of it. Gemini and ChatGPT were used mostly for verifying Claude's answers and comparing their results with each other. Overall, the AI models used include Claude Sonnet 5 for roughly 30 prompts ($\sim$9.6 g CO$_2$), Google's Gemini 3 for roughly 5 prompts ($\sim$0.65 g CO$_2$), and ChatGPT GPT-5.6 Luna for roughly 7 prompts ($\sim$1.06 g CO$_2$) \citep{devera2026aienergy}.
+Throughout the project, our team has used AI models such as Claude, Google's Gemini and ChatGPT to learn more about the specific models and concepts used in our project. We used them to explain more about XGBoost and LightGBM functionality, complex parts of the feature engineering and our result interpretation. We also used them to help extract numbers from our plots of the results in the baselines section, which have been verified against our own work. In some sections of the report, AI was used to help improve wording or more accurately explain results, to avoid misconceptions or misinformation, though any generated wording was reviewed by the team. For code implementation, Claude was used to debug the code and help with some code reviews, as well as to suggest implementation approaches and fixes for the nested walk-forward evaluation with purged and embargoed time splits, and the triple-barrier labeler. Claude was also used for formatting LaTeX tables and the report document to render it correctly. The team has made sure to thoroughly review, understand, and validate any AI-generated information or code, to ensure it fits with the project and our understanding of it. Gemini and ChatGPT were used mostly for verifying Claude's answers and comparing their results with each other. Overall, the AI models used include Claude Sonnet 5 for roughly 45 prompts ($\sim$14.4 g CO$_2$), Google's Gemini 3 for roughly 5 prompts ($\sim$0.65 g CO$_2$), and ChatGPT GPT-5.6 Luna for roughly 11 prompts ($\sim$1.59 g CO$_2$) \citep{devera2026aienergy}.
 
 % Custom bibliography entries only
 \bibliography{custom}
