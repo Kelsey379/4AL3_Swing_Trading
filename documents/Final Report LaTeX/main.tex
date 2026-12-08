@@ -166,7 +166,9 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 
 \paragraph{Hyperparameter Optimization:} We tested different hyperparameters: tree depth (2, 3 and 4), learning rate (0.03 and 0.1), number of trees (100 or 300) and minimum child weight (5 or 20). Each combination was assessed based on mean PR-AUC on 4 expanding window walk-forward splits of the training data. PR-AUC is more suitable for imbalanced classes. The best hyperparameters were a depth of 4, learning rate of 0.03, 100 trees and minimum child weight of 20, which resulted in a mean PR-AUC of 0.277.
 
-% TODO Rishi: LightGBM description and tuning
+\paragraph{LightGBM Model Description:} LightGBM is another gradient-boosted tree model, using the same 21 features, chronological split, 3-day embargo, class weight (about 3.6) and metrics as XGBoost, so the two can be compared directly. Its loss function is binary cross-entropy, with wins weighted by the ratio of losses to wins, so its outputs are scores, not calibrated probabilities. It differs from XGBoost in terms of optimization, which is, for LightGBM, is gradient boosting: each tree is fit to the gradient of the loss and added with a learning-rate shrinkage factor, and LightGBM grows trees leaf by leaf on histogram-binned features. Regularization comes from small trees, a minimum leaf size, and 80\% row and column sampling.
+
+\paragraph{Hyperparameter Optimization (LightGBM):} For LightGBM, we searched a 36-setting grid: 4, 8 or 16 leaves, learning rate 0.03 or 0.1, 100 or 300 trees, and a minimum leaf size of 10, 20 or 40. Each setting was scored by mean PR-AUC on the same 4 walk-forward splits as XGBoost. The best setting had 4 leaves, a learning rate of 0.03, 100 trees and a minimum leaf size of 40 (the fewest leaves and the largest leaf size), which resulted in a mean PR-AUC of around 0.30.
 
 \paragraph{Baseline \& Classification:} We compare XGBoost's classification performance to majority vote and chance. Majority vote achieves 79.9\% test accuracy (268 setups, 214 losses) and XGBoost 68.3\% at a 0.5 prediction cut-off. As majority vote never makes a trade, accuracy is not a meaningful measure. Instead, we analyze precision and ROC-AUC relative to chance (shown in Table~\ref{tab:xgb-test}). Although XGBoost achieved a test ROC-AUC of 0.542, its 95\% confidence interval (0.457 to 0.628) still contains 0.5 and so it is not evidently better than chance. Precision was 23.7\%, marginally higher than the 20.1\% base rate. Recall was 25.9\%. LightGBM performed similarly, which makes sense as both are gradient-boosted trees using the same 21 features, so they are limited by the same weak features. We also tested logistic regression on an earlier version of the data, where its walk-forward ROC-AUC was 0.490 compared to 0.507 for XGBoost. XGBoost was slightly better, but both were close to chance.
 
@@ -213,7 +215,7 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 
 \paragraph{Simulated Account:} We also ran the test set through our trade simulation engine, which allows at most 10 open positions, limits each position to 25\% of the account and does not allow borrowing. With a cost of 0.05\% per side, XGBoost returned $+3.6$\% and taking every setup returned $+8.3$\%. The account could only hold 130 of the 268 setups, so the result for every setup depends on which trades are taken first. When we shuffled this order 300 times without costs, the median return was $+4.6$\%, about the same as XGBoost's $+4.7$\% without costs. This supports our finding that the model does not clearly beat the unfiltered detector. These returns are not directly comparable to Table~\ref{tab:xgb-backtest} because the simulator values open trades daily and sizes positions differently.
 
-\paragraph{Ablation:} To investigate which types of features are most important, we carried out a further walk-forward analysis using just detector, detector + technical, detector + macro and all features. 1,037 out-of-sample predictions were made for each (Table~\ref{tab:ablation}). Macro features provided the best ROC-AUC, while technical features did not add value. However, all 95\% confidence intervals contained 0.5. The mean profit for trading all setups was $+0.102$R during the same windows. Using all features, ROC-AUC values for the seven windows ranged from 0.45 to 0.59, so model performance varied over time.
+\paragraph{Ablation:} To investigate which types of features are most important, we carried out a further walk-forward analysis using just detector, detector + technical, detector + macro and all features. 1,037 out-of-sample predictions were made for each (Table~\ref{tab:ablation}). Macro features provided the best ROC-AUC, while technical features did not add value. However, all 95\% confidence intervals contained 0.5. The mean profit for trading all setups was $+0.102$R during the same windows. Using all features, ROC-AUC values for the seven windows ranged from 0.45 to 0.59, so model performance varied over time. LightGBM shows the same pattern (Table~\ref{tab:lgbm-ablation}), with detector + macro having the best ROC-AUC (0.528), detector + technical the worst (0.489), and every 95\% interval containing 0.5. With all 21 features, its picks averaged +0.085R, below the +0.102R of taking every setup in the same windows, and its ROC-AUC for individual windows ranged from about 0.44 to 0.56.
 
 \begin{table}[t]
   \centering
@@ -231,6 +233,24 @@ Each setup is one row of data with 21 features, which are put into tree models, 
   \end{tabular}}
   \caption{Walk-forward ablation over feature groups (1,037 out-of-sample predictions each).}
   \label{tab:ablation}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \resizebox{\columnwidth}{!}{\begin{tabular}{lccc}
+    \hline
+    \textbf{LightGBM features} & \textbf{ROC-AUC} & \textbf{95\% interval} & \textbf{Avg R of picks} \\
+    \hline
+    Detector only        & 0.510 & 0.466--0.552 & $+0.110$ \\
+    Detector + technical & 0.489 & 0.448--0.534 & $+0.169$ \\
+    Detector + macro     & 0.528 & 0.485--0.571 & $+0.134$ \\
+    All 21               & 0.509 & 0.468--0.552 & $+0.085$ \\
+    \hline
+  \end{tabular}}
+  \caption{Walk-forward ablation for LightGBM (1,037 out-of-sample predictions each).}
+  \label{tab:lgbm-ablation}
 \end{table}
 
 \section{Evaluation}
@@ -295,11 +315,11 @@ The model's picks earned a little more per trade than all the setups on the test
 Over the full history, the unfiltered detector averaged $+0.136$R per trade over 1,335 trades. This suggests the pullback pattern is mildly positive on its own, but our current features do not predict which setups will work.
 \section{Progress}
 
-\paragraph{Plan from the Progress Report:}
+\paragraph{Plan from the Progress Report:} In our progress report, we planned to finish the implementation of LightGBM, build a trade simulation engine, obtain backtest results involving the simulator, and try changes to features, class weights, the decision threshold, and how the models are judged in order to boost performance. There was additionally a plan to introduce more complexity (only if other changes failed to help). 
 
-\paragraph{What We Followed Through On:}
+\paragraph{What We Followed Through On:} We followed through on the first few items. LightGBM was trained, tuned and compared with XGBoost on identical splits (Table~\ref{tab:cls}, Table~\ref{tab:lgbm-ablation}). In addition, we built the trade simulation engine, which applies position limits, daily mark-to-market and optional costs. A new backtest script was written in order to support the simulator and compliment/improve earlier backtest results. This was run for XGBoost, but after results simply supported our findings that the model does not clearly beat the unfiltered detector, we decided not to run it on LightGBM, owing to the great similarity in results between the models that had already been observed. Backtests performed in this report were done using the original backtest from the progress report.
 
-\paragraph{What Changed and Why:}
+\paragraph{What Changed and Why:} The minor changes to the model planned in the progress report did not make it to the final version. We tried removing redundant features, adding setup-specific ones, other class weights, and a threshold chosen on validation folds, but none made a meaningful difference, so the final models reported here retain the original features, weights and 0.5 cutoff. Because these small changes did not help and remaining time was scarce, we also ruled out increasing the complexity of the model. Two other items from our original proposal were dropped entirely: the Reddit sentiment pipeline was discarded as infeasible, and the LSTM/GRU stretch goal was abandoned due to lack of time.
 
 \section{Error Analysis}
 \label{sec:errors}
@@ -416,7 +436,13 @@ The model also picked group 1 setups most often, taking 27\% of the setups there
 \end{table}
 
 % TODO Rishi: LightGBM vs XGBoost + group 2, Rhea: group 3 + error examples
-\paragraph{Comparing Models:}
+\paragraph{Comparing Models:} LightGBM and XGBoost behave almost identically (Figure~\ref{fig:model-compare}). Their precision-recall curves overlap near the 20.1\% base rate, and their test ROC-AUC differs by less than 0.01. In walk-forward evaluation, XGBoost's pooled ROC-AUC is higher than LightGBM's with every feature set (by margins from 0.006 to 0.024), but the intervals overlap almost entirely, and the average R of picks does not favor either model consistently. With all 21 features, XGBoost's picks averaged +0.182R against +0.085R for LightGBM, while with detector + technical features, results show the opposite with regard to the higher R (+0.129R and +0.169R). The models also agree on what matters: by total split gain from the saved models, the same three features rank highest in both, namely the news-volume ratio, the change in news tone and the 5-day VIX change. About half of the gain goes to the eight macro features (52\% for LightGBM, 50\% for XGBoost), which are 38\% of the inputs. These values are identical for all setups at the same moment, so LightGBM is just as exposed as XGBoost is to the market-reaction pattern described above. LightGBM overfits in the same way: its training PR-AUC reaches about 0.60 at its chosen 100 trees while validation PR-AUC on the last tuning fold is about 0.33, and validation peaked near 0.36 at 25 to 75 trees.
+
+\begin{figure*}[t]
+  \includegraphics[width=\textwidth]{comparison_vs_xgb.png}
+  \caption{Left: precision-recall curves for LightGBM and XGBoost on the final test set. Right: cumulative R of each model's picks and of all setups.}
+  \label{fig:model-compare}
+\end{figure*}
 
 \subsection{Future Fixes}
 
