@@ -114,25 +114,25 @@ A number of our tickers also have very limited data. For example, both the EQR a
 
 \section{Features and Inputs}
 
-Each setup is one row of data with 21 features, which are put into tree models, without embeddings or neural networks. Stock prices vary a lot, so each is converted into a percentage or ratio so that all tickers are on the same scale.
- 
-\paragraph{Detector features:}
+Each setup is one row of data with 21 features, which are put into the tree models and the logistic regression baseline without embeddings or neural networks. Stock prices vary a lot, so each is converted into a percentage or ratio so that all tickers are on the same scale. Every feature uses data until the close of the signal bar and that is when a trader would decide to take the trade.
+
+\paragraph{Detector features:} These describe the setup the detector found, using the same values it checked:
 \begin{itemize}
-  \item RSI
-  \item ATR is percent of price
-  \item how far the close price is above EMA20
-  \item how far the close price is above SMA50
-  \item trend strength is how far the EMA20 is above the SMA50
-  \item if the signal came on the morning or afternoon bar
+  \item RSI, since a deeper pullback (lower RSI) leaves more room to bounce but too low can mean the trend is breaking
+  \item ATR as a percent of price, since the stop and target are set in ATRs, so this tells the model how far in percent the price has to move
+  \item how far the close price is above EMA20, since a close far above the EMA means the bounce already happened and there is less upside left
+  \item how far the close price is above SMA50, which shows how extended the stock is from its longer trend
+  \item trend strength, which is how far the EMA20 is above the SMA50. Pullbacks in strong trends should be more likely to continue
+  \item if the signal came on the morning or afternoon bar, because the afternoon bar is shorter and could show different behavior
 \end{itemize}
 
 \paragraph{Technical features:} These add information the detector doesn't use:
 \begin{itemize}
-  \item MACD line and histogram divided by the close price
-  \item change in the MACD histogram over the 3 pullback bars, where positive means momentum is turning upward
-  \item 20-bar volatility of log returns
-  \item 5-bar vs. 20-bar volatility ratio, and above 1 means volatility is getting more intense
-  \item signal bar volume compared to the average of the last 20 bars from the same session (the morning bar is 4 hours and the afternoon bar is 2.5 hours, so they can't be mixed)
+  \item MACD line and histogram divided by the close price, which show the momentum of the trend going into the pullback
+  \item change in the MACD histogram over the 3 pullback bars, where positive means momentum is turning upward, which is what a good bounce should look like
+  \item 20-bar volatility of log returns, since a stock that moves a lot is more likely to reach both the stop and the target before the time limit
+  \item 5-bar vs. 20-bar volatility ratio, and above 1 means volatility is getting more intense, which can mean the pullback is turning into a bigger drop
+  \item signal bar volume compared to the average of the last 20 bars from the same session (the morning bar is 4 hours and the afternoon bar is 2.5 hours, so they can't be mixed), since a bounce on high volume suggests more buyers stepping in
   \item average relative volume during the pullback where low means a quiet dip and not heavy selling
 \end{itemize}
  
@@ -158,7 +158,7 @@ Each setup is one row of data with 21 features, which are put into tree models, 
   \item Separate checks were run for the technical and macro features.
 \end{itemize}
  
-\paragraph{Feature selection.} We also tested relative strength features against SPY: a 20-bar relative return, a short-term relative return, and a rank across tickers. They didn't improve the walk-forward results, so we left them out. The effect of each feature group is shown in the ablation in the Implementation section.
+\paragraph{Feature selection:} We varied the features in groups instead of one at a time as with about 1,300 setups, testing single features would mostly pick up noise. The four feature sets are detector only (6 features), detector plus technical (13), detector plus macro (14) and all features (21). Each set was run through the same walk-forward evaluation with both tree models, and the results are in the experiment in the Implementation section. We also tested relative strength features against SPY: a 20-bar relative return, a short-term relative return, and a rank across tickers. They didn't improve the walk-forward results, so we left them out. The final models use all 21 features since no smaller set was clearly better across both models.
 
 \section{Implementation}
 
@@ -168,7 +168,7 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 
 % TODO Rishi: LightGBM description and tuning
 
-\paragraph{Baseline \& Classification:} We compare XGBoost's classification performance to majority vote and chance. Majority vote achieves 79.9\% test accuracy (268 setups, 214 losses) and XGBoost 68.3\% at a 0.5 prediction cut-off. As majority vote never makes a trade, accuracy is not a meaningful measure. Instead, we analyze precision and ROC-AUC relative to chance (shown in Table~\ref{tab:xgb-test}). Although XGBoost achieved a test ROC-AUC of 0.542, its 95\% confidence interval (0.457 to 0.628) still contains 0.5 and so it is not evidently better than chance. Precision was 23.7\%, marginally higher than the 20.1\% base rate. Recall was 25.9\%. LightGBM performed similarly, which makes sense as both are gradient-boosted trees using the same 21 features, so they are limited by the same weak features. We also tested logistic regression on an earlier version of the data, where its walk-forward ROC-AUC was 0.490 compared to 0.507 for XGBoost. XGBoost was slightly better, but both were close to chance.
+\paragraph{Baseline \& Classification:} We compare XGBoost's classification performance to majority vote and chance. Majority vote achieves 79.9\% test accuracy (268 setups, 214 losses) and XGBoost 68.3\% at a 0.5 prediction cut-off. As majority vote never makes a trade, accuracy is not a meaningful measure. Instead, we analyze precision and ROC-AUC relative to chance (shown in Table~\ref{tab:xgb-test}). Although XGBoost achieved a test ROC-AUC of 0.542, its 95\% confidence interval (0.457 to 0.628) still contains 0.5 and so it is not evidently better than chance. Precision was 23.7\%, marginally higher than the 20.1\% base rate. Recall was 25.9\%. LightGBM performed similarly, which makes sense as both are gradient-boosted trees using the same 21 features, so they are limited by the same weak features. We also tested logistic regression on an earlier version of the data, where its walk-forward ROC-AUC was 0.490 compared to 0.507 for XGBoost. XGBoost was slightly better, but both were close to chance. Logistic regression used the same 21 features and walk-forward windows, with missing values filled with the training median, standardized features and an L2 penalty tuned on inner folds. It is a simpler model that can only find linear patterns, so if it does as well as XGBoost, there is nothing nonlinear for the trees to find.
 
 \begin{table}[t]
   \centering
@@ -235,7 +235,28 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 
 \section{Evaluation}
 
-\paragraph{Splitting:} Setups are sorted by signal time. The last 20\% (268 setups) is the final test set and the first 80\% (1,053 setups after the embargo) is used for training. A random split would let the model learn from setups that happen at the same time as the test setups, which inflates results. We also use a 3-day embargo, so training trades have to close at least 3 days before the test window starts. This means trade outcomes do not overlap with the test period.
+\paragraph{Splitting:} Setups are sorted by signal time where the last 20\% (268 setups) is the final test set and the first 80\% (1,053 setups after the embargo) is used for training. A random split would let the model learn from setups that happen at the same time as the test setups, which can make the results only seem better. Training trades have to close at least 3 days before the test window starts because we use a training embargo, which means trade outcomes do not overlap with the test period. Table~\ref{tab:splits} shows the size and label distribution of each split. The win rate is between 20\% and 27\% in every split, so no split is much easier than the others.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrr}
+    \hline
+    \textbf{Split} & \textbf{Setups} & \textbf{Trained on} & \textbf{Win} & \textbf{Stop} & \textbf{Time} \\
+    \hline
+    Train        & 1,053 & --  & 21.9\% & 44.6\% & 33.4\% \\
+    Fold 1 val   & 211   & 182 & 20.9\% & 42.2\% & 37.0\% \\
+    Fold 2 val   & 211   & 398 & 20.4\% & 46.0\% & 33.6\% \\
+    Fold 3 val   & 210   & 618 & 21.9\% & 51.4\% & 26.7\% \\
+    Fold 4 val   & 210   & 837 & 26.7\% & 43.3\% & 30.0\% \\
+    Test         & 268   & 1,053 & 20.1\% & 47.0\% & 32.8\% \\
+    Embargo      & 14    & --  & 7.1\%  & 42.9\% & 50.0\% \\
+    \hline
+  \end{tabular}
+  \caption{Size and label distribution of each split. The validation folds are inside the training set. Trained on is the number of setups the model was trained on before predicting that split. Win is the share labeled 1, and Stop and Time are the shares labeled 0 by each exit.}
+  \label{tab:splits}
+\end{table}
 
 \paragraph{Cross-validation:} Hyperparameters are only tuned on the training set, they use expanding-window walk-forward folds.
 \begin{itemize}
@@ -243,9 +264,9 @@ Each setup is one row of data with 21 features, which are put into tree models, 
   \item Fold $k$ trains on chunks 1 to $k$ and validates on chunk $k+1$, with the same embargo.
   \item Settings are picked by the average PR-AUC across the folds.
 \end{itemize}
-To have a stronger check, a full walk-forward run retrains the model across 8 time windows over the whole history and scores each window on data it has not seen.
+To have a stronger check, a full walk-forward run retrains the model across 7 time windows over the whole history and scores each window on data it has not seen, which gives about 1,000 out-of-sample predictions instead of 268.
 
-\paragraph{Classification metrics:} Only about 20\% of test setups are wins, which makes it inaccurate. These get reported:
+\paragraph{Classification metrics:} Only about 20\% of test setups are wins, so accuracy is misleading as predicting a loss every time is already right 80\% of the time.
 \begin{itemize}
   \item precision, which is the amount of predicted wins that actually win
   \item recall, which is the share of actual wins that the model predicts as wins
@@ -254,21 +275,25 @@ To have a stronger check, a full walk-forward run retrains the model across 8 ti
   \item TSS (true skill statistic), which is recall minus the false positive rate, where 0 means no skill
 \end{itemize}
 
-\paragraph{Trading metrics:} Trades measured in R, which is profit in units of the risk taken. A full win is $+2$R and a full stop out is $-1$R. We report win rate, average R per trade, Sharpe ratio and max drawdown. To compare with buy-and-hold percentage returns, each trade is assumed to risk 1\% of the account.
+\paragraph{Trading metrics:} Trades are measured in R, which is profit in units of the risk taken. A full win is $+2$R and a full stop out is $-1$R. We report win rate, average R per trade, Sharpe ratio and max drawdown. To compare with buy-and-hold percentage returns, each trade is assumed to risk 1\% of the account. We also showw the average R of the 20\% of setups with the highest scores, which does not depend on a threshold.
+
+\paragraph{Were the Progress Report Metrics Adequate?} Not fully. In the progress report, we pretty much used ROC-AUC, precision and recall at a 0.5 threshold. The first problem with this is that the 0.5 threshold does not mean alot for our models, since wins are weighted up during training and the scores are not real probabilities. The same threshold picks 59 setups for XGBoost and 69 for LightGBM, so precision and recall at 0.5 compare models at different numbers of trades. Second, ROC-AUC measures how well the model ranks wins against the label, but the label counts profitable time exits as losses. A model can have ROC-AUC above 0.5 and still pick poorly, which is what happened with XGBoost on the test set, where its top 20\% of scores averaged $+0.035$R, less than the $+0.045$R for taking every setup. For the final report we added the average R of the model's picks and of the top 20\% of scores, which measure what a trader would get. We treat average R compared to taking every setup as the main result but we kept the classification metrics.
 
 \paragraph{Baselines:}
 \begin{itemize}
+  \item majority vote predicts a loss for every setup
   \item buy and hold SPY and QQQ
   \item equal weight buy and hold of all 76 tickers
   \item the unfiltered detector takes every setup
+  \item logistic regression as the trained baseline
 \end{itemize}
 The unfiltered detector is the main baseline. If the model does not beat it, the model does not add value.
 
-\paragraph{Results:} Table~\ref{tab:xgb-test} shows the test set results. Neither model decides winners against losers clearly better than chance, and both have precision only slightly above the base rate.
+\paragraph{Results:} Table~\ref{tab:xgb-test} shows the test set results. XGBoost and LightGBM rank the winners only slightly above chance (ROC-AUC 0.54), but with only 268 test setups this is within the margin of error, and precision is only about 3 points above the 20.1\% base rate. XGBoost's picks averaged $+0.061$R compared to $+0.045$R for taking every setup, but its top 20\% of scores averaged only $+0.035$R (Table~\ref{tab:xgb-quintiles}), which means its highest scores were not its best setups.
 
-While tuning, the best settings scored 0.28 (XGBoost) and 0.30 (LightGBM) PR-AUC, compared to fold base rates of 0.20 to 0.27. This looked like a small edge, but it mostly disappeared on the test set. Picking the best of 24 (XGBoost) or 36 (LightGBM) settings on only about 1,000 rows gives a score that is good but only because of luck. Both models also picked the largest minimum leaf size, which is what tuning tends to do when there not much of a real pattern to find.
+While we were tuning the best settings scored approx. 0.28 (XGBoost) and 0.30 (LightGBM) PR-AUC, compared to fold base rates of 0.20 to 0.27. This seemed to look like a bit of an edge, but it mostly disappeared on the test set. Picking the best of 24 (XGBoost) or 36 (LightGBM) settings on only about 1,000 rows gives a score that is good but only because of luck. Both models also picked the largest minimum leaf size, which is what tuning tends to do when there is not much of a real pattern to find.
 
-The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models and all the feature sets, ROC-AUC is between 0.49 and 0.54, and every 95\% confidence interval has 0.5. ROC-AUC for individual windows ranges from 0.38 to 0.70 where there s no steady trend, which indicates luck and not a skill that will hold over time.
+The walk-forward results are similar (Figure~\ref{fig:wf}). Across both models and all the feature sets, ROC-AUC is between 0.49 and 0.54, and every 95\% confidence interval has 0.5. ROC-AUC for individual windows ranges from 0.38 to 0.70 where there is no steady trend, which indicates luck and not a skill that will hold up over time.
 
 \begin{figure}[t]
   \includegraphics[width=\columnwidth]{wf_roc_by_window_gall_compare.png}
@@ -415,8 +440,32 @@ The model also picked group 1 setups most often, taking 27\% of the setups there
   \label{tab:tried}
 \end{table}
 
-% TODO Rishi: LightGBM vs XGBoost + group 2, Rhea: group 3 + error examples
+% TODO Rishi: LightGBM vs XGBoost + group 2
 \paragraph{Comparing Models:}
+
+\subsection{Group 3 and Error Patterns}
+
+\paragraph{Approach:} We broke down the test predictions in three ways. First by ticker group, then by how each trade exited, and then by the setups where the models were the most wrong. For that last one, we used the per-setup breakdown in the dashboard, which gave us the 10 highest-scored losses and the 10 lowest-scored wins for each model.
+
+\paragraph{Group 3:} Group 3 (finance, energy and healthcare) is where the models work best. Figure~\ref{fig:groups} shows the average R per trade for each group in the test period. XGBoost reaches a test ROC-AUC of 0.62 on group 3, and its precision is 40\% against a 27.7\% base rate. Its 20 picks averaged $+0.34$R per trade, while all 94 group 3 setups averaged $+0.26$R. LightGBM did slightly better, with 26 picks at $+0.36$R. The backtest is less clear. XGBoost's group 3 picks returned $+6.6$\% with a Sharpe ratio of 1.67 and a 7.7\% max drawdown. Taking every group 3 setup returned $+25.4$\% (Sharpe 2.32, max drawdown 11.5\%). So the filter lowered the drawdown, but it gave up most of the return and did not improve the return for the risk. Group 3 setups were also the easiest for the detector in this window, and with only 94 setups the ROC-AUC is very uncertain, so we can't say the model learned anything specific to group 3.
+
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{summary_test_by_group.png}
+  \caption{Average R per trade in the test period for each ticker group, for every setup and for the setups each model picked ($n$ is the number of trades).}
+  \label{fig:groups}
+\end{figure}
+
+\paragraph{Error examples:} Most of the confident mistakes are in group 1. Of XGBoost's 10 highest-scored losses, 8 are group 1 stocks, and they fall on only 7 different days. LightGBM is similar, with 7 of its 10 highest-scored losses in group 1. The lowest-scored wins flip this pattern. For XGBoost, 8 of the 10 are group 2 or group 3 stocks, like TDG, MA, WFC and COP. So the model leans towards technology setups, which lost money in the test period, and away from the groups that did better.
+
+\paragraph{Time exits:} Time exits cause the biggest pattern (Figure~\ref{fig:exits}). These are trades that don't hit the stop or the target within 10 bars. There are 447 of them, a third of all 1,335 labeled setups. The label counts them as losses. In reality, they averaged $+0.51$R, and 74\% made money. This goes beyond the false positives above, since it holds across the whole dataset. XGBoost can't tell them apart from stops. On the test set, it gave stops, time exits and target hits nearly the same average score (0.41, 0.41 and 0.42). Yet a time exit is worth about 1.5R more than a stop, and this gap is why ROC-AUC and the trading results disagree. We rescored the models on whether a trade made money instead of on the label, and ROC-AUC went up for both, to 0.56 for XGBoost and 0.58 for LightGBM. Retraining on a profitable target only reached 0.528 in walk-forward (Table~\ref{tab:tried}), so the models rank profitable trades a little better than wins, but changing the label alone did not fix this.
+
+\paragraph{Clustering:} The test setups also come in clusters. Just 16 days, each with 5 or more setups, hold 41\% of the 268 test setups, so the test set has fewer independent results than its size might make it seem like. One bad day can swing the results a lot.
+
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{summary_exits.png}
+  \caption{Left: how setups exit in each group. Right: average R and share of profitable trades for each exit type over the full history. Time exits are labeled as losses but are profitable 74\% of the time.}
+  \label{fig:exits}
+\end{figure}
 
 \subsection{Future Fixes}
 
@@ -428,6 +477,7 @@ If we were to continue working on the model, the following steps would be taken 
   \item \textbf{Large losses:} decrease the position size when there is a risk of gap, especially before the earnings report.
   \item \textbf{Labels:} using return as the target variable, or treating profitable time exits separately from stop-outs, did not help (Table~\ref{tab:tried}), so we would try these again after finding stronger features.
   \item \textbf{Group 1:} include sector trends as features and validate by groups.
+  \item \textbf{Same-day clusters:} cap how many setups the backtest takes per day or per sector, and treat each day as one unit in the evaluation so the confidence intervals are not too narrow.
   \item \textbf{Threshold and weights:} our tests of these did not give consistent results, so we would define those based on validation folds and confirm them on new data, rather than setting them to 0.5 and the ratio of loss/win.
 \end{itemize}
 
