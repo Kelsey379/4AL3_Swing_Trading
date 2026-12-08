@@ -190,7 +190,7 @@ Each setup is one row of data with 21 features, which are put into tree models, 
   \label{tab:xgb-test}
 \end{table}
 
-\paragraph{Trading Results:} For trading, we assess XGBoost's performance relative to both 1) all setups identified by the detector (the success metric in our proposal) and 2) constant position holdings in SPY, QQQ and an equally weighted index of all stocks. Table~\ref{tab:xgb-backtest} displays the backtest results for the test window. XGBoost outperformed SPY and QQQ but underperformed both the equal weighted index and the unfiltered detector. Although XGBoost's average profit per trade ($+0.061$R) was slightly greater than for all setups ($+0.045$R), the 95\% confidence interval for the difference ($-0.292$ to $+0.327$) suggests that this could be due to random factors. Reduced maximum drawdown largely stems from XGBoost making far fewer trades. The model failed to outperform the unfiltered detector, which was our primary aim. Likely causes for this include noisy data, limited data and features which do not provide much information regarding setups.
+\paragraph{Trading Results:} For trading, we assess XGBoost's performance relative to both 1) all setups identified by the detector (the success metric in our proposal) and 2) constant position holdings in SPY, QQQ and an equally weighted index of all stocks. Table~\ref{tab:xgb-backtest} displays the backtest results for the test window. XGBoost outperformed SPY and QQQ but underperformed both the equal weighted index and the unfiltered detector. Although XGBoost's average profit per trade ($+0.061$R) was slightly greater than for all setups ($+0.045$R), the 95\% confidence interval for the difference ($-0.292$ to $+0.327$) suggests that this could be due to random factors. Reduced maximum drawdown largely stems from XGBoost making far fewer trades. The model failed to outperform the unfiltered detector, which was our primary aim. LightGBM returned $+1.9$\% and also beat SPY and QQQ, but not the equal weighted index or the unfiltered detector. Likely causes for this include noisy data, limited data and features which do not provide much information regarding setups.
 
 \begin{table}[t]
   \centering
@@ -205,6 +205,7 @@ Each setup is one row of data with 21 features, which are put into tree models, 
     Equal-wt hold          & $+4.5$\% & 0.72    & 11.4\% & --  \\
     Unfiltered detector    & $+8.9$\% & 0.72    & 27.7\% & 268 \\
     XGBoost ($p \geq 0.5$) & $+3.0$\% & 0.50    & 14.0\% & 59  \\
+    LightGBM ($p \geq 0.5$) & $+1.9$\% & 0.33    & 15.7\% & 69  \\
     \hline
   \end{tabular}
   \caption{Backtest over the final test window. Each trade risks 1\% of the account.}
