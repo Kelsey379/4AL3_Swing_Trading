@@ -166,7 +166,7 @@ Each setup is one row of data with 21 features, which are put into tree models, 
 
 \paragraph{Hyperparameter Optimization:} We tested different hyperparameters: tree depth (2, 3 and 4), learning rate (0.03 and 0.1), number of trees (100 or 300) and minimum child weight (5 or 20). Each combination was assessed based on mean PR-AUC on 4 expanding window walk-forward splits of the training data. PR-AUC is more suitable for imbalanced classes. The best hyperparameters were a depth of 4, learning rate of 0.03, 100 trees and minimum child weight of 20, which resulted in a mean PR-AUC of 0.277.
 
-\paragraph{LightGBM Model Description:} LightGBM is another gradient-boosted tree model, using the same 21 features, chronological split, 3-day embargo, class weight (about 3.6) and metrics as XGBoost, so the two can be compared directly. Its loss function is binary cross-entropy, with wins weighted by the ratio of losses to wins, so its outputs are scores, not calibrated probabilities. It differs from XGBoost in terms of optimization, which is, for LightGBM, is gradient boosting: each tree is fit to the gradient of the loss and added with a learning-rate shrinkage factor, and LightGBM grows trees leaf by leaf on histogram-binned features. Regularization comes from small trees, a minimum leaf size, and 80\% row and column sampling.
+\paragraph{LightGBM Model Description:} LightGBM is another gradient-boosted tree model, using the same 21 features, chronological split, 3-day embargo, class weight (about 3.6) and metrics as XGBoost, so the two can be compared directly. Its loss function is binary cross-entropy, with wins weighted by the ratio of losses to wins, so its outputs are scores, not calibrated probabilities. It differs from XGBoost in terms of optimization, which is, for LightGBM, gradient boosting: each tree is fit to the gradient of the loss and added with a learning-rate shrinkage factor, and LightGBM grows trees leaf by leaf on histogram-binned features. Regularization comes from small trees, a minimum leaf size, and 80\% row and column sampling.
 
 \paragraph{Hyperparameter Optimization (LightGBM):} For LightGBM, we searched a 36-setting grid: 4, 8 or 16 leaves, learning rate 0.03 or 0.1, 100 or 300 trees, and a minimum leaf size of 10, 20 or 40. Each setting was scored by mean PR-AUC on the same 4 walk-forward splits as XGBoost. The best setting had 4 leaves, a learning rate of 0.03, 100 trees and a minimum leaf size of 40 (the fewest leaves and the largest leaf size), which resulted in a mean PR-AUC of around 0.30.
 
@@ -417,7 +417,6 @@ The model also picked group 1 setups most often, taking 27\% of the setups there
 \begin{table}[t]
   \centering
   \small
-  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{p{0.34\columnwidth}p{0.6\columnwidth}}
     \hline
     \textbf{Change} & \textbf{Result} \\
@@ -445,6 +444,77 @@ The model also picked group 1 setups most often, taking 27\% of the setups there
   \label{fig:model-compare}
 \end{figure*}
 
+\subsection{Group 2 Analysis (With LightGBM)}
+
+\paragraph{Approach:} We repeated the confusion matrix and score analysis for LightGBM on the same 268 test setups (Table~\ref{tab:lgbm-confusion}). For group 2, we used the same backtest window as was used for group 1 (Table~\ref{tab:g2-backtest}), with both models trained on all tickers and their predictions filtered to group 2's 79 test setups.
+
+LightGBM found 16 of the 54 wins, and 53 of its 69 picks were losses. Like XGBoost, its only visible skill is at the bottom of the ranking: wins were about 13\% of the setups it scored below 0.35 (7 of 52) but 23\% of those it scored at least 0.5 (16 of 69). The 3-point edge over the 20.1\% base rate is about two extra wins, which chance can easily produce.
+
+\paragraph{Group 2 (media, real estate and industrial/aerospace):} The detector is weakest for this group before any model is used (Table~\ref{tab:groups}): 15.7\% of setups hit the target, against 23.5\% and 24.3\% in groups 1 and 3, and the average is +0.031R, against +0.196R and +0.167R. About 27 of the 43 percentage points of profitable trades are time exits that never reach the target, against about 24 and 23 points in the other groups, so these stocks tend to drift up too slowly for the 3$\times$ATR target within 10 bars. The test window was even worse: 79 setups, 13 wins (16.5\%), and an average of $-$0.009R. Taking every setup lost 1.6\% (Sharpe $-$0.08, maximum drawdown 17.3\%, up to 7 positions open at once), about the same as holding the group 2 stocks equally (a loss of 1.7\%).
+
+Neither model ranks group 2 setups better than chance. ROC-AUC was 0.466 for XGBoost and 0.527 for LightGBM, with a 95\% margin of about $\pm$0.17 for 13 wins and 66 losses, and TSS was $-$0.013 and +0.017. Each found only 2 of the 13 wins, which is what chance would give, and picked 16\% (XGBoost, 13 setups) and 14\% (LightGBM, 11 setups) of the group's setups. Even so, the picks did well in trading terms (Table~\ref{tab:g2-backtest}): +4.8\% (Sharpe 1.67) for XGBoost and +3.7\% (Sharpe 1.37) for LightGBM, against $-$1.6\% for every setup. This is in contrast to group 1, where the picks averaged less per trade than every setup (Table~\ref{tab:g1-backtest}), which is what a model with no consistent edge would produce.
+
+\paragraph{Error patterns:}
+\begin{itemize}
+  \item \textbf{Profit from time exits, not targets:} Only 2 picks hit the target in each model, so the gains came from trades that closed in profit before the time limit (8 of 13 for XGBoost and 6 of 11 for LightGBM, against 38\% of all group 2 setups). With so few trades, that gap could easily be chance (probability of about 7\% and 20\%).
+  \item \textbf{Missing data:} EQR and SKYD produced no setups and ROKU's prices end on November 6, so group 2's 405 setups come from at most 23 tickers (about 18 each, similar to the other groups). Its weakness is in outcomes, not in the number of setups.
+  \item \textbf{Unstable across feature sets:} In walk-forward evaluation, the average R of group 2's picks ranged from $-$0.20R to +0.21R (Table~\ref{tab:g2-wf}). With all 21 features it was +0.190R (XGBoost) and +0.214R (LightGBM), above the +0.031R of the group's setups over the full history, but with detector + macro features, the picks lost money, so a gain in one setting does not carry to the next.
+\end{itemize}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lcc}
+    \hline
+    & \textbf{Skipped} & \textbf{Picked} \\
+    \hline
+    Actual loss & 161 & 53 \\
+    Actual win & 38 & 16 \\
+    \hline
+  \end{tabular}
+  \caption{LightGBM confusion matrix for the final test set.}
+  \label{tab:lgbm-confusion}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{lrrr}
+    \hline
+    \textbf{Group 2 test setups} & \textbf{Every setup} & \textbf{XGBoost} & \textbf{LightGBM} \\
+    \hline
+    Trades & 79 & 13 & 11 \\
+    Hit target & 16.5\% & 15.4\% & 18.2\% \\
+    Avg R & $-$0.009 & +0.366 & +0.337 \\
+    Total R & $-$0.7 & +4.8 & +3.7 \\
+    Return & $-$1.6\% & +4.8\% & +3.7\% \\
+    Max DD & 17.3\% & 4.0\% & 4.0\% \\
+\hline
+\end{tabular}
+\caption{Group 2 backtest over the final test window, for every setup and for each model's picks (score $\geq$ 0.5). Each trade risks 1\% of the account.}
+\label{tab:g2-backtest}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{lcc}
+    \hline
+    \textbf{Features} & \textbf{XGBoost} & \textbf{LightGBM} \\
+    \hline
+    Detector only & +0.052 & +0.024 \\
+    Detector + technical & +0.008 & +0.006 \\
+    Detector + macro & $-$0.203 & $-$0.115 \\
+    All 21 & +0.190 & +0.214 \\
+    \hline
+  \end{tabular}
+  \caption{Walk-forward average R of group 2 picks by feature set.}
+  \label{tab:g2-wf}
+\end{table}
+
 \subsection{Future Fixes}
 
 If we were to continue working on the model, the following steps would be taken for each identified problem:
@@ -456,6 +526,8 @@ If we were to continue working on the model, the following steps would be taken 
   \item \textbf{Labels:} using return as the target variable, or treating profitable time exits separately from stop-outs, did not help (Table~\ref{tab:tried}), so we would try these again after finding stronger features.
   \item \textbf{Group 1:} include sector trends as features and validate by groups.
   \item \textbf{Threshold and weights:} our tests of these did not give consistent results, so we would define those based on validation folds and confirm them on new data, rather than setting them to 0.5 and the ratio of loss/win.
+  \item \textbf{Early stopping:} LightGBM's validation score peaked at 25 to 75 trees and then fell, so we would stop early on a validation fold instead of using a fixed tree count.
+  \item \textbf{Group 2:} use group-specific barriers (a lower target multiple or a longer time limit), repair the missing data for EQR, SKYD and ROKU, and wait for more trades before drawing conclusions.
 \end{itemize}
 
 \section{Team Contributions}

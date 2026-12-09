@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1796739910.90763 "main.aux" "main.bbl" "main" 1796739911.56717 2
-  "./acl_natbib.bst" 1794355711.87599 47126 f5d9822b82d9312a542acc1a8c4af422 ""
-  "./custom.bib" 1796670262.78227 6833 9baa93c83d45ef7094aac20d9f56e00a ""
-  "main.aux" 1796739911.3718 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+["bibtex main"] 1796793826.67625 "main.aux" "main.bbl" "main" 1796794038.60511 0
+  "./acl_natbib.bst" 1796502476 47126 3d1af46d62cc9172ef6e42b56c1cd613 ""
+  "./custom.bib" 1796675415 6833 95d24b740f802fe46587306342a521bf ""
+  "main.aux" 1796794037 11861 488c851f1de665349bfdaa612c07195e "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796710564.09808 "main.tex" "main.pdf" "main" 1796710565.73801 0
+["pdflatex"] 1796794036.94579 "c:/Users/rishi.dhanwantari/Documents/4AL3_Swing_Trading/documents/Final Report LaTeX/main.tex" "main.pdf" "main" 1796794038.60558 0
   "../../data/plots/lgbm/comparison_vs_xgb.png" 1796670140 160207 c3ea8eed3c6f4073206e45774ef8cb1a ""
   "C:/Users/rishi.dhanwantari/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1794272561 96176 40a8022d15c5925d7081b1ad66e03248 ""
   "C:/Users/rishi.dhanwantari/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1794272293 13339295 f2bbaef826c7ced6b22b4de82b4e09e9 ""
@@ -132,12 +132,12 @@
   "C:/Users/rishi.dhanwantari/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
   "C:/Users/rishi.dhanwantari/AppData/Local/Programs/MiKTeX/tex/latex/xkeyval/xkeyval.sty" 1656236919 4937 4ce600ce9bd4ec84d0250eb6892fcf4f ""
   "acl.sty" 1796502476 11927 e2c027f483aa40e577ed34264c8b0655 ""
-  "c:/Users/rishi.dhanwantari/Documents/4AL3_Swing_Trading/documents/Final Report LaTeX/main.tex" 1796710561 50182 fc62f6e5bb58caa255d67d22e3b923af ""
+  "c:/Users/rishi.dhanwantari/Documents/4AL3_Swing_Trading/documents/Final Report LaTeX/main.tex" 1796794036 55622 cdbce037f746dce1b81a574d6fd4e605 ""
   "equity_curve.png" 1796675415 145737 9e1be9b3d60cb3e03327a69396f910c1 ""
-  "main.aux" 1796739911.3718 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "main.bbl" 1796739911.45038 0 d41d8cd98f00b204e9800998ecf8427e "bibtex main"
-  "main.out" 1796739911.46237 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "main.tex" 1796710561 50182 fc62f6e5bb58caa255d67d22e3b923af ""
+  "main.aux" 1796794037 11861 488c851f1de665349bfdaa612c07195e "pdflatex"
+  "main.bbl" 1796793826 2977 9ae33013efe79eb8aeec8e46d5e56ff1 "bibtex main"
+  "main.out" 1796794037 1740 1eefead16706605985f0273f452ab45c "pdflatex"
+  "main.tex" 1796794036 55622 cdbce037f746dce1b81a574d6fd4e605 ""
   "prob_hist.png" 1796675416 37058 315e4248ff3e7a4f9885e6dde5527c2a ""
   "wf_roc_by_window_gall_compare.png" 1796675416 91580 649a4c877bbe80ae56918e7c6de0c5e1 ""
   (generated)
