@@ -29,73 +29,88 @@
 \@writefile{toc}{\contentsline {paragraph}{Technical features:}{4}{section*.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Macro features:}{4}{section*.9}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Leakage prevention:}{4}{section*.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Feature selection.}{4}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Implementation}{4}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{XGBoost Model Description:}{4}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Hyperparameter Optimization:}{4}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Feature selection:}{4}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Implementation}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{XGBoost Model Description:}{5}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Hyperparameter Optimization:}{5}{section*.13}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{LightGBM Model Description:}{5}{section*.14}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Hyperparameter Optimization (LightGBM):}{5}{section*.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Baseline \& Classification:}{5}{section*.16}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Trading Results:}{5}{section*.18}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Classification results for the final test set. The base rate is 20.1\% wins, and every setup averaged $+0.045$R.}}{5}{table.caption.17}\protected@file@percent }
 \newlabel{tab:xgb-test}{{2}{5}{Classification results for the final test set. The base rate is 20.1\% wins, and every setup averaged $+0.045$R}{table.caption.17}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Backtest over the final test window. Each trade risks 1\% of the account.}}{5}{table.caption.19}\protected@file@percent }
-\newlabel{tab:xgb-backtest}{{3}{5}{Backtest over the final test window. Each trade risks 1\% of the account}{table.caption.19}{}}
-\@writefile{toc}{\contentsline {paragraph}{Simulated Account:}{5}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Baseline \& Classification:}{5}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Trading Results:}{5}{section*.18}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Backtest over the final test window. Each trade risks 1\% of the account.}}{6}{table.caption.19}\protected@file@percent }
+\newlabel{tab:xgb-backtest}{{3}{6}{Backtest over the final test window. Each trade risks 1\% of the account}{table.caption.19}{}}
+\@writefile{toc}{\contentsline {paragraph}{Simulated Account:}{6}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Ablation:}{6}{section*.21}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Walk-forward ablation over feature groups (1,037 out-of-sample predictions each).}}{6}{table.caption.22}\protected@file@percent }
 \newlabel{tab:ablation}{{4}{6}{Walk-forward ablation over feature groups (1,037 out-of-sample predictions each)}{table.caption.22}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Walk-forward ablation for LightGBM (1,037 out-of-sample predictions each).}}{6}{table.caption.23}\protected@file@percent }
 \newlabel{tab:lgbm-ablation}{{5}{6}{Walk-forward ablation for LightGBM (1,037 out-of-sample predictions each)}{table.caption.23}{}}
-\@writefile{toc}{\contentsline {paragraph}{Ablation:}{6}{section*.21}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {5}Evaluation}{6}{section.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Splitting:}{6}{section*.24}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Cross-validation:}{6}{section*.25}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Classification metrics:}{6}{section*.26}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Trading metrics:}{6}{section*.27}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Baselines:}{6}{section*.28}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Walk-forward ROC-AUC for each time window and feature set, the values stay close to 0.5.}}{7}{figure.caption.30}\protected@file@percent }
-\newlabel{fig:wf}{{1}{7}{Walk-forward ROC-AUC for each time window and feature set, the values stay close to 0.5}{figure.caption.30}{}}
-\@writefile{toc}{\contentsline {paragraph}{Results:}{7}{section*.29}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Cumulative R for model filtered trades compared to all of the detector setups.}}{7}{figure.caption.31}\protected@file@percent }
-\newlabel{fig:equity}{{2}{7}{Cumulative R for model filtered trades compared to all of the detector setups}{figure.caption.31}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Progress}{7}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Plan from the Progress Report:}{7}{section*.32}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What We Followed Through On:}{7}{section*.33}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces XGBoost confusion matrix for the final test set.}}{8}{table.caption.36}\protected@file@percent }
-\newlabel{tab:xgb-confusion}{{6}{8}{XGBoost confusion matrix for the final test set}{table.caption.36}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces XGBoost score histogram for wins and losses on the final test set.}}{8}{figure.caption.37}\protected@file@percent }
-\newlabel{fig:xgb-hist}{{3}{8}{XGBoost score histogram for wins and losses on the final test set}{figure.caption.37}{}}
-\@writefile{toc}{\contentsline {paragraph}{What Changed and Why:}{8}{section*.34}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Error Analysis}{8}{section.7}\protected@file@percent }
-\newlabel{sec:errors}{{7}{8}{Error Analysis}{section.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}XGBoost and Group 1}{8}{subsection.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Approach:}{8}{section*.35}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Explanations from the progress report:}{8}{section*.38}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Test results for five equal groups sorted by XGBoost score.}}{8}{table.caption.40}\protected@file@percent }
-\newlabel{tab:xgb-quintiles}{{7}{8}{Test results for five equal groups sorted by XGBoost score}{table.caption.40}{}}
-\@writefile{toc}{\contentsline {paragraph}{What the model does well:}{8}{section*.39}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What the model does poorly:}{8}{section*.41}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Error patterns:}{8}{section*.42}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Group 1 backtest over the final test window.}}{9}{table.caption.43}\protected@file@percent }
-\newlabel{tab:g1-backtest}{{8}{9}{Group 1 backtest over the final test window}{table.caption.43}{}}
-\@writefile{toc}{\contentsline {paragraph}{What we tried:}{9}{section*.44}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Changes we tested that are not in the final XGBoost model.}}{9}{table.caption.45}\protected@file@percent }
-\newlabel{tab:tried}{{9}{9}{Changes we tested that are not in the final XGBoost model}{table.caption.45}{}}
-\@writefile{toc}{\contentsline {paragraph}{Comparing Models:}{9}{section*.46}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Left: precision-recall curves for LightGBM and XGBoost on the final test set. Right: cumulative R of each model's picks and of all setups.}}{10}{figure.caption.47}\protected@file@percent }
-\newlabel{fig:model-compare}{{4}{10}{Left: precision-recall curves for LightGBM and XGBoost on the final test set. Right: cumulative R of each model's picks and of all setups}{figure.caption.47}{}}
+\@writefile{toc}{\contentsline {paragraph}{Cross-validation:}{6}{section*.26}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Size and label distribution of each split. The validation folds are inside the training set. Trained on is the number of setups the model was trained on before predicting that split. Win is the share labeled 1, and Stop and Time are the shares labeled 0 by each exit.}}{7}{table.caption.25}\protected@file@percent }
+\newlabel{tab:splits}{{6}{7}{Size and label distribution of each split. The validation folds are inside the training set. Trained on is the number of setups the model was trained on before predicting that split. Win is the share labeled 1, and Stop and Time are the shares labeled 0 by each exit}{table.caption.25}{}}
+\@writefile{toc}{\contentsline {paragraph}{Classification metrics:}{7}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Trading metrics:}{7}{section*.28}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Were the Progress Report Metrics Adequate?}{7}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Baselines:}{7}{section*.30}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Results:}{7}{section*.31}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Walk-forward ROC-AUC for each time window and feature set, the values stay close to 0.5.}}{8}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:wf}{{1}{8}{Walk-forward ROC-AUC for each time window and feature set, the values stay close to 0.5}{figure.caption.32}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Cumulative R for model filtered trades compared to all of the detector setups.}}{8}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:equity}{{2}{8}{Cumulative R for model filtered trades compared to all of the detector setups}{figure.caption.33}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Progress}{8}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Plan from the Progress Report:}{8}{section*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What We Followed Through On:}{8}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What Changed and Why:}{8}{section*.36}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces XGBoost confusion matrix for the final test set.}}{9}{table.caption.38}\protected@file@percent }
+\newlabel{tab:xgb-confusion}{{7}{9}{XGBoost confusion matrix for the final test set}{table.caption.38}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces XGBoost score histogram for wins and losses on the final test set.}}{9}{figure.caption.39}\protected@file@percent }
+\newlabel{fig:xgb-hist}{{3}{9}{XGBoost score histogram for wins and losses on the final test set}{figure.caption.39}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Error Analysis}{9}{section.7}\protected@file@percent }
+\newlabel{sec:errors}{{7}{9}{Error Analysis}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}XGBoost and Group 1}{9}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Approach:}{9}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Explanations from the progress report:}{9}{section*.40}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Test results for five equal groups sorted by XGBoost score.}}{9}{table.caption.42}\protected@file@percent }
+\newlabel{tab:xgb-quintiles}{{8}{9}{Test results for five equal groups sorted by XGBoost score}{table.caption.42}{}}
+\@writefile{toc}{\contentsline {paragraph}{What the model does well:}{9}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the model does poorly:}{9}{section*.43}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Error patterns:}{9}{section*.44}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Group 1 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account.}}{10}{table.caption.45}\protected@file@percent }
+\newlabel{tab:g1-backtest}{{9}{10}{Group 1 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account}{table.caption.45}{}}
+\@writefile{toc}{\contentsline {paragraph}{What we tried:}{10}{section*.46}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Comparing Models:}{10}{section*.48}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Changes we tested that are not in the final XGBoost model.}}{10}{table.caption.47}\protected@file@percent }
+\newlabel{tab:tried}{{10}{10}{Changes we tested that are not in the final XGBoost model}{table.caption.47}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Group 2 Analysis (With LightGBM)}{10}{subsection.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Approach:}{10}{section*.48}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Group 2 (media, real estate and industrial/aerospace):}{10}{section*.49}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Error patterns:}{10}{section*.50}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces LightGBM confusion matrix for the final test set.}}{11}{table.caption.51}\protected@file@percent }
-\newlabel{tab:lgbm-confusion}{{10}{11}{LightGBM confusion matrix for the final test set}{table.caption.51}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Group 2 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account.}}{11}{table.caption.52}\protected@file@percent }
-\newlabel{tab:g2-backtest}{{11}{11}{Group 2 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account}{table.caption.52}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Future Fixes}{11}{subsection.7.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Walk-forward average R of group 2 picks by feature set.}}{11}{table.caption.53}\protected@file@percent }
-\newlabel{tab:g2-wf}{{12}{11}{Walk-forward average R of group 2 picks by feature set}{table.caption.53}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Team Contributions}{11}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Approach:}{10}{section*.50}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Left: precision-recall curves for LightGBM and XGBoost on the final test set. Right: cumulative R of each model's picks and of all setups.}}{11}{figure.caption.49}\protected@file@percent }
+\newlabel{fig:model-compare}{{4}{11}{Left: precision-recall curves for LightGBM and XGBoost on the final test set. Right: cumulative R of each model's picks and of all setups}{figure.caption.49}{}}
+\@writefile{toc}{\contentsline {paragraph}{Group 2 (media, real estate and industrial/aerospace):}{11}{section*.51}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Error patterns:}{11}{section*.52}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces LightGBM confusion matrix for the final test set.}}{12}{table.caption.53}\protected@file@percent }
+\newlabel{tab:lgbm-confusion}{{11}{12}{LightGBM confusion matrix for the final test set}{table.caption.53}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Group 2 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account.}}{12}{table.caption.54}\protected@file@percent }
+\newlabel{tab:g2-backtest}{{12}{12}{Group 2 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account}{table.caption.54}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Group 3 and Error Patterns}{12}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Approach:}{12}{section*.56}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Group 3:}{12}{section*.57}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Error examples:}{12}{section*.60}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Walk-forward average R of group 2 picks by feature set.}}{12}{table.caption.55}\protected@file@percent }
+\newlabel{tab:g2-wf}{{13}{12}{Walk-forward average R of group 2 picks by feature set}{table.caption.55}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Average R per trade in the test period for each ticker group, for every setup and for the setups each model picked ($n$ is the number of trades).}}{12}{figure.caption.58}\protected@file@percent }
+\newlabel{fig:groups}{{5}{12}{Average R per trade in the test period for each ticker group, for every setup and for the setups each model picked ($n$ is the number of trades)}{figure.caption.58}{}}
+\@writefile{toc}{\contentsline {paragraph}{Time exits:}{12}{section*.61}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Clustering:}{12}{section*.62}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Group 3 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account.}}{13}{table.caption.59}\protected@file@percent }
+\newlabel{tab:g3-backtest}{{14}{13}{Group 3 backtest over the final test window, for every setup and for each model's picks (score $\geq $ 0.5). Each trade risks 1\% of the account}{table.caption.59}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Left: how setups exit in each group. Right: average R and share of profitable trades for each exit type over the full history. Time exits are labeled as losses but are profitable 74\% of the time.}}{13}{figure.caption.63}\protected@file@percent }
+\newlabel{fig:exits}{{6}{13}{Left: how setups exit in each group. Right: average R and share of profitable trades for each exit type over the full history. Time exits are labeled as losses but are profitable 74\% of the time}{figure.caption.63}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Future Fixes}{13}{subsection.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Team Contributions}{13}{section.8}\protected@file@percent }
 \citation{devera2026aienergy}
 \bibdata{custom}
 \bibcite{basak2019predicting}{{1}{2019}{{Basak et~al.}}{{Basak, Kar, Saha, Khaidem, and Dey}}}
@@ -106,4 +121,4 @@
 \bibcite{lopezdeprado2018advances}{{6}{2018}{{L{\'o}pez~de Prado}}{{}}}
 \bibcite{tetlock2007giving}{{7}{2007}{{Tetlock}}{{}}}
 \bibcite{zhuang2025machine}{{8}{2025}{{Zhang et~al.}}{{Zhang, Wang, Li, and Wang}}}
-\gdef \@abspage@last{13}
+\gdef \@abspage@last{15}
